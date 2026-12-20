@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Üriner Sistem: Biyolojik Mimariden Yapay Zekâya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #050A14;
+      --bg-card: rgba(12, 21, 38, 0.82);
+      --bg-card-solid: #0C1526;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(6, 182, 212, 0.35);
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --cyan: #06B6D4;
+      --rose: #F43F5E;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --violet: #A855F7;
+      --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background subtle radial ambiance */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.09), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(168, 85, 247, 0.08), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.04), transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Navigation / 4-Chapter Progress Bar */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 54px;
+      background: rgba(5, 10, 20, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      z-index: 50;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .brand-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .chapters-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chapter-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .chapter-pill:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .chapter-pill.active {
+      color: #fff;
+      background: rgba(6, 182, 212, 0.16);
+      border-color: rgba(6, 182, 212, 0.45);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.18);
+    }
+
+    .chapter-pill[data-ch="2"].active { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.5); }
+    .chapter-pill[data-ch="3"].active { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.5); }
+    .chapter-pill[data-ch="4"].active { background: rgba(168, 85, 247, 0.18); border-color: rgba(168, 85, 247, 0.55); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+    }
+
+    .icon-btn:hover {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: var(--cyan);
+    }
+
+    .icon-btn.active {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    /* Progress hairline */
+    .progress-track {
+      position: fixed;
+      top: 54px; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 51;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5.55%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--violet));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Main Deck Viewport */
+    .deck-viewport {
+      position: fixed;
+      top: 57px;
+      bottom: 52px;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 28px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1360px;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: slideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+      padding: 4px 2px;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Slide Header */
+    .slide-header {
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      background: rgba(6, 182, 212, 0.1);
+      color: var(--cyan);
+    }
+
+    .kicker.emerald { color: var(--emerald); border-color: rgba(16, 185, 129, 0.38); background: rgba(16, 185, 129, 0.1); }
+    .kicker.amber { color: var(--amber); border-color: rgba(245, 158, 11, 0.38); background: rgba(245, 158, 11, 0.1); }
+    .kicker.violet { color: var(--violet); border-color: rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.12); }
+    .kicker.rose { color: var(--rose); border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.12); }
+
+    h1.slide-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .slide-sub {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      max-width: 920px;
+    }
+
+    /* Glassmorphic Card */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 18px;
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+
+    /* Layouts */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+    .grid-2-wide { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; flex: 1; min-height: 0; }
+    .grid-2-right { display: grid; grid-template-columns: 0.88fr 1.12fr; gap: 16px; flex: 1; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .flex-col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+
+    /* Bottom Controls */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 52px;
+      background: rgba(5, 10, 20, 0.9);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      z-index: 50;
+    }
+
+    .speaker-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .speaker-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.76rem;
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .speaker-pill.rabia {
+      background: rgba(168, 85, 247, 0.16);
+      color: #D8B4FE;
+      border-color: rgba(168, 85, 247, 0.4);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 7px 15px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: var(--cyan);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-width: 64px;
+      text-align: center;
+      color: var(--text-main);
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      bottom: 58px;
+      left: 22px;
+      right: 22px;
+      max-width: 980px;
+      margin: 0 auto;
+      background: rgba(8, 15, 29, 0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 16px 20px;
+      z-index: 70;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; animation: slideIn 0.25s ease; }
+
+    /* Slide Overview Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 15, 0.92);
+      backdrop-filter: blur(14px);
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .overview-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .overview-item:hover, .overview-item.current {
+      border-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Hero Slide 1 */
+    .hero-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-radius: 22px;
+      border: 1px solid rgba(6, 182, 212, 0.22);
+      background: rgba(8, 14, 28, 0.68);
+      overflow: hidden;
+      padding: 28px;
+    }
+
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.65;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.1vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #FFFFFF 20%, #67E8F9 60%, #C084FC 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-presenters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .presenter-card {
+      background: rgba(12, 21, 38, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 18px;
+      text-align: left;
+    }
+
+    .presenter-role {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+    }
+
+    .presenter-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-top: 2px;
+    }
+
+    .roadmap-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .roadmap-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .roadmap-pill:hover {
+      border-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.16);
+      transform: translateY(-2px);
+    }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Interactive Tabs / Pills / Buttons */
+    .btn-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+    }
+
+    .btn-pill:hover { border-color: var(--cyan); background: rgba(6, 182, 212, 0.14); }
+    .btn-pill.active { background: var(--cyan); color: #04101B; border-color: var(--cyan); font-weight: 700; }
+    .btn-pill.danger { border-color: rgba(244, 63, 94, 0.45); color: #FDA4AF; }
+    .btn-pill.danger:hover, .btn-pill.danger.active { background: var(--rose); color: #fff; border-color: var(--rose); }
+    .btn-pill.emerald-btn.active { background: var(--emerald); color: #031910; border-color: var(--emerald); }
+
+    /* Range Sliders */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* Code Block */
+    .code-box {
+      background: #070D19;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      padding: 2px 8px;
+      border-radius: 6px;
+      transition: background 0.22s ease, transform 0.22s ease;
+      white-space: pre;
+    }
+
+    .code-line.hl {
+      background: rgba(6, 182, 212, 0.22);
+      border-left: 3px solid var(--cyan);
+      color: #fff;
+    }
+
+    .kw { color: #C084FC; font-weight: 600; }
+    .fn { color: #38BDF8; }
+    .str { color: #34D399; }
+    .num { color: #FBBF24; }
+    .cm { color: #64748B; font-style: italic; }
+
+    /* Table */
+    .bio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .bio-table th, .bio-table td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .bio-table th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--cyan);
+      letter-spacing: 0.06em;
+    }
+
+    .bio-table tr { transition: background 0.2s; cursor: pointer; }
+    .bio-table tbody tr:hover, .bio-table tbody tr.active-row {
+      background: rgba(6, 182, 212, 0.12);
+    }
+
+    /* Callout Banner */
+    .callout {
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      border-left: 4px solid var(--cyan);
+      background: rgba(6, 182, 212, 0.09);
+    }
+
+    .callout.amber { border-left-color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+    .callout.emerald { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.1); }
+    .callout.violet { border-left-color: var(--violet); background: rgba(168, 85, 247, 0.11); }
+    .callout.rose { border-left-color: var(--rose); background: rgba(244, 63, 94, 0.11); }
+
+    /* SVG Hotspot pulse */
+    .hotspot {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .hotspot:hover circle.hs-ring {
+      r: 14;
+      opacity: 0.9;
+    }
+
+    /* Dialysis alarm pulse */
+    @keyframes alarmFlash {
+      0%, 100% { box-shadow: 0 0 0 rgba(244, 63, 94, 0); border-color: rgba(244, 63, 94, 0.5); }
+      50% { box-shadow: 0 0 28px rgba(244, 63, 94, 0.55); border-color: #F43F5E; }
+    }
+
+    .alarm-active {
+      animation: alarmFlash 0.8s infinite;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .chapters-bar { display: none; }
+      .grid-2, .grid-2-wide, .grid-2-right, .grid-3, .grid-4, .grid-5 {
+        grid-template-columns: 1fr;
+      }
+      .deck-viewport { padding: 10px 14px; }
+    }
+
+    /* Print / PDF Export CSS */
+    @media print {
+      body, html { overflow: visible !important; height: auto !important; background: #050A14 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .top-bar, .bottom-bar, .progress-track, .notes-drawer, .overview-modal { display: none !important; }
+      .deck-viewport { position: static !important; padding: 0 !important; display: block !important; overflow: visible !important; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        height: 100vh !important;
+        max-width: 100% !important;
+        padding: 20px !important;
+        overflow: hidden !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="brand-mini">
+      <span class="brand-dot"></span>
+      <span>ÜRİNER SİSTEM × YAZILIM</span>
+    </div>
+
+    <nav class="chapters-bar" aria-label="Sunum Bölümleri">
+      <button class="chapter-pill active" data-ch="1" onclick="goToSlide(1)">1. Biyolojik Mimari</button>
+      <button class="chapter-pill" data-ch="2" onclick="goToSlide(9)">2. Yazılımın Mantığı</button>
+      <button class="chapter-pill" data-ch="3" onclick="goToSlide(11)">3. Mimari Benzetmeler</button>
+      <button class="chapter-pill" data-ch="4" onclick="goToSlide(12)">4. Gerçek Hayat &amp; AI</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnNotes" onclick="toggleNotes()" title="Konuşma Notları (N)">📝 Notlar (N)</button>
+      <button class="icon-btn" onclick="toggleOverview()" title="Tüm Slaytlar">▦ Slaytlar</button>
+      <button class="icon-btn" onclick="window.print()" title="PDF Olarak Kaydet">🖨️ PDF</button>
+      <button class="icon-btn" onclick="toggleFullscreen()" title="Tam Ekran (F)">⛶ Tam Ekran</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- MAIN DECK VIEWPORT -->
+  <main class="deck-viewport" id="deckViewport">
+
+    <!-- ==================== SLIDE 1: KAPAK ==================== -->
+    <section class="slide active" data-chapter="1" data-title="Kapak: Üriner Sistem ve Yapay Zekâ">
+      <div class="hero-wrap">
+        <canvas id="heroCanvas"></canvas>
+        <div class="hero-content">
+          <div class="kicker">BİYOLOJİ DERSİ SUNUMU • HARRAN ÜNİVERSİTESİ</div>
+          <h1 class="hero-title">Üriner Sistem:<br>Biyolojik Mimariden Yapay Zekâya</h1>
+          <p style="font-size: 1.05rem; color: #CBD5E1; max-width: 780px; line-height: 1.55;">
+            Nefronun mikroskobik filtrasyon mühendisliğinden tıbbi görüntüleme yapay zekâsına, diyaliz güvenliğine ve çapraz nakil algoritmalarına uzanan disiplinler arası yolculuk.
+          </p>
+
+          <div class="hero-presenters">
+            <div class="presenter-card">
+              <div class="presenter-role">Sunan • Yazılım Müh.</div>
+              <div class="presenter-name">Nuray Lara Açar</div>
+            </div>
+            <div class="presenter-card">
+              <div class="presenter-role">Sunan • Yazılım Müh.</div>
+              <div class="presenter-name">Fatma Rabia Nacar</div>
+            </div>
+            <div class="presenter-card" style="border-color: rgba(168, 85, 247, 0.38);">
+              <div class="presenter-role" style="color: #D8B4FE;">Ders Sorumlusu</div>
+              <div class="presenter-name">Doç. Dr. Muhammed Yaşar Dörtbudak</div>
+            </div>
+          </div>
+
+          <div class="roadmap-pills">
+            <div class="roadmap-pill" onclick="goToSlide(1)">🧬 1. Biyolojik Mimari (S2–S9)</div>
+            <div class="roadmap-pill" onclick="goToSlide(9)">💻 2. Yazılımın Mantığı (S10–S11)</div>
+            <div class="roadmap-pill" onclick="goToSlide(11)">🔗 3. Mimari Benzetmeler (S12)</div>
+            <div class="roadmap-pill" onclick="goToSlide(12)">🤖 4. Gerçek Hayat &amp; AI (S13–S18)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: GENEL BAKIŞ ==================== -->
+    <section class="slide" data-chapter="1" data-title="Genel Bakış: Sürekli Çalışan Filtreleme Tesisi">
+      <div class="slide-header">
+        <div class="kicker">BÖLÜM 1 • BİYOLOJİK MİMARİ</div>
+        <h1 class="slide-title">Üriner Sistem: Sürekli Çalışan Filtreleme Tesisi</h1>
+        <p class="slide-sub">Vücudun sıvı, elektrolit, asit-baz dengesini 7/24 koruyan ve metabolik atıkları uzaklaştıran entegre biyolojik sistem.</p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 14px;">
+        <div class="kpi-card" style="border-top: 3px solid var(--cyan);">
+          <div class="kpi-val" style="color: var(--cyan);"><span class="kpi-num" data-target="1" data-prefix="~" data-suffix=" Milyon">~1 Milyon</span></div>
+          <div class="kpi-label">Her bir böbrekteki fonksiyonel süzme birimi (<strong>nefron</strong>)</div>
+        </div>
+        <div class="kpi-card" style="border-top: 3px solid var(--rose);">
+          <div class="kpi-val" style="color: var(--rose);"><span class="kpi-num" data-target="25" data-prefix="%20–" data-suffix="">%20–25</span></div>
+          <div class="kpi-label">Kalp debisinin her dakika böbreklere ayrılan payı (~1,2 L/dk)</div>
+        </div>
+        <div class="kpi-card" style="border-top: 3px solid var(--emerald);">
+          <div class="kpi-val" style="color: var(--emerald);"><span class="kpi-num" data-target="125" data-prefix="" data-suffix=" mL/dk">125 mL/dk</span></div>
+          <div class="kpi-label">Normal Glomerüler Filtrasyon Hızı (<strong>GFR</strong>)</div>
+        </div>
+        <div class="kpi-card" style="border-top: 3px solid var(--amber);">
+          <div class="kpi-val" style="color: var(--amber);">180 L → 1,5 L</div>
+          <div class="kpi-label">Günlük süzüntünün <strong>%99'dan fazlası</strong> geri emilir</div>
+        </div>
+      </div>
+
+      <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Etkileşimli 4 Organ Akış Şeması <span style="font-size:0.76rem; color:var(--text-muted); font-weight:500;">(İncelemek için organa tıklayın)</span></div>
+        </div>
+
+        <svg viewBox="0 0 960 155" style="width:100%; max-height: 165px;">
+          <defs>
+            <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4"/>
+            </marker>
+          </defs>
+          <!-- Flow arrows -->
+          <line x1="215" y1="75" x2="265" y2="75" stroke="#06B6D4" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrCyan)"/>
+          <line x1="455" y1="75" x2="505" y2="75" stroke="#06B6D4" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrCyan)"/>
+          <line x1="695" y1="75" x2="745" y2="75" stroke="#06B6D4" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrCyan)"/>
+
+          <!-- Organ 1: Böbrek -->
+          <g class="organ-node" onclick="selectOrgan(0)" style="cursor:pointer;">
+            <rect id="orgBox0" x="20" y="20" width="190" height="110" rx="16" fill="rgba(244,63,94,0.16)" stroke="#F43F5E" stroke-width="2.5"/>
+            <text x="115" y="58" text-anchor="middle" fill="#fff" font-weight="700" font-size="16" font-family="Plus Jakarta Sans">1. BÖBREK</text>
+            <text x="115" y="82" text-anchor="middle" fill="#FDA4AF" font-size="12.5">Süzer &amp; Dengeler</text>
+            <text x="115" y="106" text-anchor="middle" fill="#94A3B8" font-size="11">Nefronlar • Renin • EPO</text>
+          </g>
+
+          <!-- Organ 2: Üreter -->
+          <g class="organ-node" onclick="selectOrgan(1)" style="cursor:pointer;">
+            <rect id="orgBox1" x="270" y="20" width="180" height="110" rx="16" fill="rgba(12,21,38,0.85)" stroke="rgba(148,163,184,0.3)" stroke-width="2"/>
+            <text x="360" y="58" text-anchor="middle" fill="#fff" font-weight="700" font-size="16" font-family="Plus Jakarta Sans">2. ÜRETER</text>
+            <text x="360" y="82" text-anchor="middle" fill="#67E8F9" font-size="12.5">Peristaltik Taşıma</text>
+            <text x="360" y="106" text-anchor="middle" fill="#94A3B8" font-size="11">~25–30 cm düz kas kanalı</text>
+          </g>
+
+          <!-- Organ 3: Mesane -->
+          <g class="organ-node" onclick="selectOrgan(2)" style="cursor:pointer;">
+            <rect id="orgBox2" x="510" y="20" width="180" height="110" rx="16" fill="rgba(12,21,38,0.85)" stroke="rgba(148,163,184,0.3)" stroke-width="2"/>
+            <text x="600" y="58" text-anchor="middle" fill="#fff" font-weight="700" font-size="16" font-family="Plus Jakarta Sans">3. MESANE</text>
+            <text x="600" y="82" text-anchor="middle" fill="#FCD34D" font-size="12.5">Geçiş Epiteli Depo</text>
+            <text x="600" y="106" text-anchor="middle" fill="#94A3B8" font-size="11">~400–500 mL kapasite</text>
+          </g>
+
+          <!-- Organ 4: Üretra -->
+          <g class="organ-node" onclick="selectOrgan(3)" style="cursor:pointer;">
+            <rect id="orgBox3" x="750" y="20" width="190" height="110" rx="16" fill="rgba(12,21,38,0.85)" stroke="rgba(148,163,184,0.3)" stroke-width="2"/>
+            <text x="845" y="58" text-anchor="middle" fill="#fff" font-weight="700" font-size="16" font-family="Plus Jakarta Sans">4. ÜRETRA</text>
+            <text x="845" y="82" text-anchor="middle" fill="#6EE7B7" font-size="12.5">Kontrollü Atılım</text>
+            <text x="845" y="106" text-anchor="middle" fill="#94A3B8" font-size="11">İç (istemsiz) &amp; Dış sfinkter</text>
+          </g>
+        </svg>
+
+        <div class="callout" id="organDetailBox" style="margin-top: 8px;">
+          <strong>Böbrek:</strong> Kanı dakikada ~1,2 litre hızla alır; üre, kreatinin ve fazla iyonları süzerken glikoz, amino asit ve suyun büyük kısmını geri kazanır. Ayrıca <em>renin</em>, <em>eritropoietin (EPO)</em> ve aktif <em>D vitamini</em> üretir.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: MAKRO ANATOMİ ==================== -->
+    <section class="slide" data-chapter="1" data-title="Makro Anatomi ve Karşılaştırmalı Anatomi">
+      <div class="slide-header">
+        <div class="kicker">BÖLÜM 1 • MAKRO ANATOMİ</div>
+        <h1 class="slide-title">Böbreğin Makro Yapısı &amp; Karşılaştırmalı Anatomi</h1>
+        <p class="slide-sub">Kapsülden renal pelvise katmanlı mimari ve veteriner/karşılaştırmalı biyoloji perspektifi.</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <!-- Left Interactive SVG Kidney -->
+        <div class="card flex-col" style="justify-content: space-between;">
+          <div style="font-size:0.8rem; color:var(--text-muted);">Kesit üzerindeki parlak noktalara tıklayarak yapıları inceleyin:</div>
+          <svg viewBox="0 0 480 320" style="width:100%; max-height: 270px; margin: auto;">
+            <!-- Outer Kidney Silhouette (Korteks) -->
+            <path d="M220,30 C335,25 405,85 405,160 C405,240 335,295 220,290 C155,287 125,245 145,205 C158,180 158,140 145,115 C125,75 155,33 220,30 Z"
+                  fill="rgba(244,63,94,0.18)" stroke="#F43F5E" stroke-width="3"/>
+            <!-- Inner Medulla zone -->
+            <path d="M225,58 C312,55 365,100 365,160 C365,220 312,265 225,262 C180,260 165,225 180,192 C192,168 192,152 180,128 C165,95 180,60 225,58 Z"
+                  fill="rgba(168,85,247,0.14)" stroke="rgba(168,85,247,0.4)" stroke-width="1.5"/>
+            <!-- Renal Pyramids -->
+            <polygon points="245,75 290,72 252,128" fill="rgba(244,63,94,0.45)" stroke="#FDA4AF" stroke-width="1"/>
+            <polygon points="305,88 345,115 272,145" fill="rgba(244,63,94,0.45)" stroke="#FDA4AF" stroke-width="1"/>
+            <polygon points="348,135 348,185 276,160" fill="rgba(244,63,94,0.45)" stroke="#FDA4AF" stroke-width="1"/>
+            <polygon points="345,205 305,232 272,175" fill="rgba(244,63,94,0.45)" stroke="#FDA4AF" stroke-width="1"/>
+            <polygon points="290,248 245,245 252,192" fill="rgba(244,63,94,0.45)" stroke="#FDA4AF" stroke-width="1"/>
+            <!-- Renal Pelvis & Ureter -->
+            <path d="M250,132 C220,145 205,155 150,168 L105,285 L128,285 L168,185 C215,178 232,185 250,188 C265,170 265,150 250,132 Z"
+                  fill="rgba(245,158,11,0.42)" stroke="#F59E0B" stroke-width="2"/>
+            <!-- Renal Artery & Vein at Hilus -->
+            <path d="M40,138 L165,148" stroke="#F43F5E" stroke-width="8" stroke-linecap="round"/>
+            <path d="M40,165 L160,165" stroke="#06B6D4" stroke-width="8" stroke-linecap="round"/>
+
+            <!-- Interactive Hotspots -->
+            <g class="hotspot" onclick="inspectKidney('korteks')">
+              <circle class="hs-ring" cx="375" cy="110" r="11" fill="rgba(6,182,212,0.28)" stroke="#06B6D4" stroke-width="2"/>
+              <circle cx="375" cy="110" r="4.5" fill="#06B6D4"/>
+              <text x="392" y="114" fill="#E2E8F0" font-size="11.5" font-weight="600">Korteks</text>
+            </g>
+            <g class="hotspot" onclick="inspectKidney('medulla')">
+              <circle class="hs-ring" cx="322" cy="160" r="11" fill="rgba(244,63,94,0.3)" stroke="#F43F5E" stroke-width="2"/>
+              <circle cx="322" cy="160" r="4.5" fill="#F43F5E"/>
+              <text x="392" y="164" fill="#E2E8F0" font-size="11.5" font-weight="600">Medulla</text>
+            </g>
+            <g class="hotspot" onclick="inspectKidney('kaliks')">
+              <circle class="hs-ring" cx="258" cy="158" r="11" fill="rgba(245,158,11,0.3)" stroke="#F59E0B" stroke-width="2"/>
+              <circle cx="258" cy="158" r="4.5" fill="#F59E0B"/>
+              <text x="200" y="116" fill="#FCD34D" font-size="11.5" font-weight="600">Papilla &amp; Kaliks</text>
+            </g>
+            <g class="hotspot" onclick="inspectKidney('pelvis')">
+              <circle class="hs-ring" cx="205" cy="175" r="11" fill="rgba(16,185,129,0.3)" stroke="#10B981" stroke-width="2"/>
+              <circle cx="205" cy="175" r="4.5" fill="#10B981"/>
+              <text x="165" y="232" fill="#6EE7B7" font-size="11.5" font-weight="600">Renal Pelvis</text>
+            </g>
+            <g class="hotspot" onclick="inspectKidney('hilus')">
+              <circle class="hs-ring" cx="110" cy="152" r="11" fill="rgba(168,85,247,0.35)" stroke="#A855F7" stroke-width="2"/>
+              <circle cx="110" cy="152" r="4.5" fill="#A855F7"/>
+              <text x="38" y="122" fill="#D8B4FE" font-size="11.5" font-weight="600">Hilus (Arter/Ven)</text>
+            </g>
+          </svg>
+          <div class="callout" id="kidneyInspectBox">
+            <strong>Korteks (Kabuk):</strong> Böbreğin dış tabakasıdır. Glomerüllerin ve renal korpüsküllerin tamamı, ayrıca proksimal ve distal tübüller bu bölgede yer alır.
+          </div>
+        </div>
+
+        <!-- Right Cards -->
+        <div class="flex-col">
+          <div class="card">
+            <div class="card-title">📍 Konum &amp; Boyut</div>
+            <p style="font-size:0.86rem; color:#CBD5E1; line-height:1.5;">
+              <strong>Retroperitoneal</strong> yerleşimli, <strong>T12–L3</strong> omurları hizasındadır. Yaklaşık <strong>11–12 cm</strong> uzunluğunda ve <strong>~150 g</strong> ağırlığındadır. Sağ böbrek karaciğer nedeniyle biraz daha aşağıdadır.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🩸 Damar Yolu Zinciri</div>
+            <p style="font-family: var(--font-mono); font-size:0.78rem; color:#67E8F9; line-height:1.65;">
+              Renal arter → İnterlobar → Arkuat → İnterlobular → Afferent arteriol → <span style="color:#F43F5E; font-weight:700;">Glomerulus</span> → Efferent arteriol → Peritübüler kılcallar &amp; Vasa recta
+            </p>
+          </div>
+
+          <div class="card" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); flex:1;">
+            <div class="card-title" style="color: var(--emerald);">🐾 Karşılaştırmalı Anatomi Notu</div>
+            <ul style="font-size:0.84rem; color:#E2E8F0; line-height:1.55; padding-left: 18px;">
+              <li><strong>İnsan:</strong> Çok piramitli ve çok papillalı böbrek yapısına sahiptir.</li>
+              <li><strong>Köpek &amp; Kedi:</strong> Piramitler kaynaşmıştır; tek papilla gibi çalışan <strong>renal krest</strong> bulunur.</li>
+              <li><strong>Tatlı Su Balıkları:</strong> Vücuda sürekli osmozla su girdiği için böbrekleri yoğun su atımı (seyreltik idrar) ve tuz tutulumu odaklı evrimleşmiştir.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: MİKROSKOBİK YAPI ==================== -->
+    <section class="slide" data-chapter="1" data-title="Mikroskobik Yapı ve 3 Katmanlı Filtrasyon Bariyeri">
+      <div class="slide-header">
+        <div class="kicker">BÖLÜM 1 • MİKROSKOBİK YAPI</div>
+        <h1 class="slide-title">Renal Korpüskül &amp; 3 Katmanlı Filtrasyon Bariyeri</h1>
+        <p class="slide-sub">Kan hücrelerini ve proteinleri tutarken su ve küçük molekülleri geçiren nanometre ölçeğinde seçici elek.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: SVG Filtration Barrier -->
+        <div class="card flex-col" style="justify-content: space-between;">
+          <div class="card-title">🔬 3 Katmanlı Filtrasyon Bariyeri</div>
+          <svg viewBox="0 0 460 220" style="width:100%; max-height:220px;">
+            <!-- Blood side -->
+            <rect x="10" y="10" width="440" height="44" rx="10" fill="rgba(244,63,94,0.22)" stroke="#F43F5E" stroke-width="1.5"/>
+            <text x="25" y="37" fill="#FDA4AF" font-size="13" font-weight="700">KAN (Glomerüler Kapiller Lümeni)</text>
+            <circle cx="310" cy="32" r="11" fill="#F43F5E"/><text x="302" y="36" fill="#fff" font-size="9" font-weight="700">RBC</text>
+            <circle cx="355" cy="32" r="9" fill="#F59E0B"/><text x="348" y="35" fill="#000" font-size="8" font-weight="700">Alb</text>
+            <circle cx="395" cy="32" r="5" fill="#06B6D4"/>
+            <circle cx="418" cy="32" r="5" fill="#10B981"/>
+
+            <!-- Layer 1: Endotel -->
+            <rect x="10" y="64" width="110" height="24" rx="6" fill="#F43F5E" opacity="0.65"/>
+            <rect x="135" y="64" width="110" height="24" rx="6" fill="#F43F5E" opacity="0.65"/>
+            <rect x="260" y="64" width="110" height="24" rx="6" fill="#F43F5E" opacity="0.65"/>
+            <rect x="385" y="64" width="65" height="24" rx="6" fill="#F43F5E" opacity="0.65"/>
+            <text x="20" y="80" fill="#fff" font-size="11" font-weight="600">1. Fenestralı Endotel</text>
+
+            <!-- Layer 2: Bazal Membran -->
+            <rect x="10" y="98" width="440" height="28" rx="6" fill="rgba(168,85,247,0.35)" stroke="#A855F7" stroke-width="1.5"/>
+            <text x="20" y="116" fill="#E9D5FF" font-size="11.5" font-weight="700">2. Negatif Yüklü Bazal Membran ( −  −  −  Albümini iter  −  −  − )</text>
+
+            <!-- Layer 3: Podositler -->
+            <rect x="10" y="136" width="85" height="24" rx="8" fill="#10B981" opacity="0.7"/>
+            <rect x="108" y="136" width="85" height="24" rx="8" fill="#10B981" opacity="0.7"/>
+            <rect x="206" y="136" width="85" height="24" rx="8" fill="#10B981" opacity="0.7"/>
+            <rect x="304" y="136" width="85" height="24" rx="8" fill="#10B981" opacity="0.7"/>
+            <rect x="402" y="136" width="48" height="24" rx="8" fill="#10B981" opacity="0.7"/>
+            <text x="20" y="152" fill="#022C22" font-size="11" font-weight="800">3. Podositler</text>
+            <text x="215" y="152" fill="#022C22" font-size="11" font-weight="800">Nefrin Yarıkları</text>
+
+            <!-- Bowman Space -->
+            <rect x="10" y="170" width="440" height="40" rx="10" fill="rgba(6,182,212,0.16)" stroke="#06B6D4" stroke-width="1.5"/>
+            <text x="25" y="195" fill="#67E8F9" font-size="13" font-weight="700">BOWMAN BOŞLUĞU (Süzüntü: Su, Glikoz, İyonlar, Üre)</text>
+          </svg>
+          <div style="font-size:0.82rem; color:#CBD5E1; line-height:1.45;">
+            <strong>1. Endotel:</strong> Kan hücrelerini tutar. <strong>2. Bazal Membran:</strong> Negatif yüküyle albümini elektriksel olarak iter. <strong>3. Podositler:</strong> Ayaksı çıkıntılar ve nefrin proteinleriyle son moleküler eleği kurar.
+          </div>
+        </div>
+
+        <!-- Right: Nephron Types & JGA -->
+        <div class="flex-col">
+          <div class="card">
+            <div class="card-title">🧬 Renal Korpüskül &amp; Nefron Tipleri</div>
+            <p style="font-size:0.85rem; color:#CBD5E1; line-height:1.5; margin-bottom:10px;">
+              <strong>Renal Korpüskül</strong> = Glomerulus (kılcal yumak) + Bowman kapsülü. Afferent arteriol ile girer, efferent arteriol ile çıkar.
+            </p>
+            <div class="grid-2" style="gap:10px;">
+              <div style="background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.3); border-radius:10px; padding:10px;">
+                <div style="font-weight:700; color:var(--cyan); font-size:0.9rem;">Kortikal Nefron (~%85)</div>
+                <div style="font-size:0.78rem; color:#CBD5E1; margin-top:4px;">Kısa Henle kulpu, korteks ağırlıklı temel süzme ve geri emilim.</div>
+              </div>
+              <div style="background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.35); border-radius:10px; padding:10px;">
+                <div style="font-weight:700; color:#D8B4FE; font-size:0.9rem;">Jukstamedüller (~%15)</div>
+                <div style="font-size:0.78rem; color:#CBD5E1; margin-top:4px;">Derin medullaya inen uzun Henle kulpu; idrarı yoğunlaştırır.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1; border-color: rgba(245,158,11,0.35);">
+            <div class="card-title" style="color:var(--amber);">⚙️ Jukstaglomerüler Aygıt (JGA)</div>
+            <p style="font-size:0.85rem; color:#CBD5E1; line-height:1.55;">
+              Böbreğin mikroskobik sensör ve kontrol merkezidir. Üç yapı birlikte çalışır:
+            </p>
+            <ul style="font-size:0.83rem; color:#E2E8F0; line-height:1.55; padding-left:18px; margin-top:6px;">
+              <li><strong>Macula Densa:</strong> Distal tübüldeki NaCl derişimini anlık algılayan kemoreseptör.</li>
+              <li><strong>Jukstaglomerüler Hücreler:</strong> Basınç düştüğünde kana <em>renin</em> salgılar.</li>
+              <li><strong>Mezanjiyal Hücreler:</strong> Yapısal destek ve filtrasyon yüzey alanı ayarı sağlar.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: FİLTRASYON FİZİĞİ & SIMÜLATÖR ==================== -->
+    <section class="slide" data-chapter="1" data-title="Filtrasyon Fiziği ve Canlı Basınç Simülatörü">
+      <div class="slide-header">
+        <div class="kicker">BÖLÜM 1 • FİLTRASYON FİZİĞİ</div>
+        <h1 class="slide-title">Süzme Bir Basınç Hesabıdır (Canlı Simülatör)</h1>
+        <p class="slide-sub">Net Filtrasyon Basıncı (NFP) formülünü kaydırıcılarla değiştirerek GFR üzerindeki etkisini anlık gözlemleyin.</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <!-- Left: Interactive NFP Simulator -->
+        <div class="card flex-col" style="justify-content: space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+            <span style="font-family:var(--font-mono); font-size:0.82rem; color:var(--cyan); font-weight:700;">NFP = P(Kapiller) − P(Bowman) − π(Onkotik)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-pill active" id="presetNorm" onclick="setNfpPreset(55,15,30,'presetNorm')">Normal</button>
+              <button class="btn-pill danger" id="presetStone" onclick="setNfpPreset(55,30,30,'presetStone')">Üreter Taşı</button>
+              <button class="btn-pill" id="presetHypo" onclick="setNfpPreset(42,15,30,'presetHypo')">Hipotansiyon</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px; margin: 10px 0;">
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;">
+                <span>🩸 Glomerüler Kapiller Basınç (Süzer)</span>
+                <strong style="color:var(--rose); font-family:var(--font-mono);" id="valCap">55 mmHg</strong>
+              </div>
+              <input type="range" id="slCap" min="35" max="75" value="55" oninput="updateNfp()">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;">
+                <span>💧 Bowman Kapsül Basıncı (Karşı koyar)</span>
+                <strong style="color:var(--amber); font-family:var(--font-mono);" id="valBow">15 mmHg</strong>
+              </div>
+              <input type="range" id="slBow" min="10" max="35" value="15" oninput="updateNfp()">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;">
+                <span>🧪 Plazma Onkotik Basıncı (Karşı koyar)</span>
+                <strong style="color:var(--violet); font-family:var(--font-mono);" id="valOnc">30 mmHg</strong>
+              </div>
+              <input type="range" id="slOnc" min="20" max="40" value="30" oninput="updateNfp()">
+            </div>
+          </div>
+
+          <!-- Live Gauge Output -->
+          <div style="background:rgba(5,10,20,0.7); border:1px solid var(--border-subtle); border-radius:14px; padding:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div>
+                <div style="font-size:0.74rem; color:var(--text-muted); text-transform:uppercase; font-family:var(--font-mono);">Net Filtrasyon Basıncı (NFP)</div>
+                <div id="nfpResult" style="font-family:var(--font-display); font-size:1.85rem; font-weight:800; color:var(--emerald);">+10 mmHg</div>
+              </div>
+              <div style="text-align:right;">
+                <div id="gfrBadge" style="display:inline-block; padding:5px 12px; border-radius:999px; font-weight:700; font-size:0.8rem; background:rgba(16,185,129,0.2); color:#6EE7B7; border:1px solid var(--emerald);">Normal GFR (~125 mL/dk)</div>
+              </div>
+            </div>
+            <div style="height:12px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;">
+              <div id="nfpBar" style="height:100%; width:50%; background:linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.25s ease, background 0.25s ease;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Otoregülasyon -->
+        <div class="flex-col">
+          <div class="card" style="flex:1;">
+            <div class="card-title">🛡️ Otoregülasyon (80–180 mmHg)</div>
+            <p style="font-size:0.86rem; color:#CBD5E1; line-height:1.55; margin-bottom:12px;">
+              Ortalama arter basıncı <strong>80 ile 180 mmHg</strong> arasında dalgalansa bile böbrek GFR'yi neredeyse sabit tutar. Bu sayede günlük tansiyon değişimleri süzmeyi bozmaz.
+            </p>
+            <div class="callout emerald" style="margin-bottom:10px;">
+              <strong>1. Miyojenik Yanıt:</strong> Afferent arteriol duvarındaki düz kaslar basınç artınca gerilir ve refleks olarak kasılarak aşırı kan girişini frenler.
+            </div>
+            <div class="callout">
+              <strong>2. Tübüloglomerüler Geri Bildirim:</strong> Macula densa, tübülde fazla NaCl algıladığında afferent arteriolu daraltarak GFR'yi normale çeker.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: TÜBÜL & KARŞIT AKIM ==================== -->
+    <section class="slide" data-chapter="1" data-title="Tübül Segmentleri ve Karşıt Akım Sistemi">
+      <div class="slide-header">
+        <div class="kicker">BÖLÜM 1 • GERİ EMİLİM &amp; YOĞUNLAŞTIRMA</div>
+        <h1 class="slide-title">Tübül Segmentleri, İlaç Hedefleri &amp; Karşıt Akım</h1>
+        <p class="slide-sub">Her segment farklı iyon taşıyıcıları içerir; günlük kullanılan diüretik ve diyabet ilaçları doğrudan bu pompaları hedefler.</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <table class="bio-table">
+            <thead>
+              <tr>
+                <th>Segment</th>
+                <th>Ana Taşıma</th>
+                <th>İlaç Hedefi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="active-row" onclick="selectTubule(this, 'Proksimal Tübül: Na+ ve suyun ~%65\'i, glikoz ve amino asitlerin %100\'ü geri emilir. SGLT2 inhibitörleri diyabette fazla glikozu idrarla attırır.')">
+                <td><strong style="color:var(--cyan);">1. Proksimal Tübül</strong></td>
+                <td>Na⁺-glikoz (SGLT2), HCO₃⁻, amino asitler</td>
+                <td><span style="color:var(--emerald); font-weight:600;">SGLT2 inhibitörleri</span></td>
+              </tr>
+              <tr onclick="selectTubule(this, 'Henle Çıkan Kol: Suya geçirimsizdir ama NKCC2 pompasıyla medullaya tuz pompalar. Furosemid bu pompayı bloke eden güçlü bir kıvrım diüretiğidir.')">
+                <td><strong style="color:var(--rose);">2. Henle Çıkan Kol</strong></td>
+                <td>Na⁺-K⁺-2Cl⁻ (NKCC2)</td>
+                <td><span style="color:var(--amber); font-weight:600;">Furosemid</span></td>
+              </tr>
+              <tr onclick="selectTubule(this, 'Distal Tübül: İnce Na+/Cl- ayarı yapılır. Tiyazid grubu tansiyon ilaçları NCC taşıyıcısını hedefleyerek fazla tuzu attırır.')">
+                <td><strong style="color:var(--violet);">3. Distal Tübül</strong></td>
+                <td>Na⁺-Cl⁻ (NCC)</td>
+                <td><span style="color:#D8B4FE; font-weight:600;">Tiyazidler</span></td>
+              </tr>
+              <tr onclick="selectTubule(this, 'Toplama Kanalı: ADH hormonu Akuaporin-2 su kanallarını açarak idrarın son kıvamını belirler. Amilorid ENaC kanalını bloke eder.')">
+                <td><strong style="color:var(--emerald);">4. Toplama Kanalı</strong></td>
+                <td>Na⁺ (ENaC), Su (Akuaporin-2)</td>
+                <td><span style="color:#67E8F9; font-weight:600;">Amilorid; ADH etkisi</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout" id="tubuleNote" style="margin-top:10px;">
+            Proksimal Tübül: Na⁺ ve suyun ~%65'i, glikoz ve amino asitlerin %100'ü geri emilir. SGLT2 inhibitörleri diyabette fazla glikozu idrarla attırır.
+          </div>
+        </div>
+
+        <!-- Right: Countercurrent Gradient -->
+        <div class="card flex-col" style="justify-content:space-between;">
+          <div class="card-title">🌊 Karşıt Akım Sistemi (İdrar Yoğunlaştırma)</div>
+          <div style="display:flex; gap:14px; align-items:stretch; flex:1; margin:6px 0;">
+            <div style="width:42px; border-radius:12px; background:linear-gradient(180deg, #06B6D4 0%, #3B82F6 45%, #A855F7 75%, #F59E0B 100%); display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:8px 2px; font-family:var(--font-mono); font-size:0.68rem; font-weight:700; color:#050A14;">
+              <span>300</span>
+              <span>600</span>
+              <span>900</span>
+              <span>1200</span>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; font-size:0.84rem; color:#CBD5E1;">
+              <div>
+                <strong style="color:var(--cyan);">Korteks (~300 mOsm/L):</strong> Henle inen kolu suya geçirgendir; su tuzlu ortama pasif olarak çıkar.
+              </div>
+              <div>
+                <strong style="color:var(--violet);">Vasa Recta Koruması:</strong> U şeklindeki kılcallar kanı yavaş taşır; medulladaki tuz gradyanını yıkıp süpürmez, korur.
+              </div>
+              <div>
+                <strong style="color:var(--amber);">Derin Medulla (~1200 mOsm/L):</strong> Çıkan kolun pompaladığı tuz ve üre geri dönüşümü yüksek osmolalite kurar; ADH varken su toplama kanalından geri çekilir.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: HOMEOSTAZİ & EK GÖREVLER ==================== -->
+    <section class="slide" data-chapter="1" data-title="Homeostazi Döngüleri ve Böbreğin Ek Görevleri">
+      <div class="slide-header">
+        <div class="kicker">BÖLÜM 1 • KONTROL MÜHENDİSLİĞİ &amp; HOMEOSTAZİ</div>
+        <h1 class="slide-title">Kapalı Çevrim Kontrol: ADH, RAAS &amp; Ek Görevler</h1>
+        <p class="slide-sub">Böbrek yalnızca idrar üretmez; kan basıncını, pH'ı, alyuvar üretimini ve kalsiyum dengesini yönetir.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <table class="bio-table">
+          <thead>
+            <tr>
+              <th>Kontrol Döngüsü</th>
+              <th>1. Sensör</th>
+              <th>2. Karşılaştırma</th>
+              <th>3. Efektör</th>
+              <th>4. Sonuç (Denge)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--cyan);">ADH (Vazopressin)</strong></td>
+              <td>Osmoreseptör (Kan derişimi artar)</td>
+              <td>Hipotalamus hedefle kıyaslar</td>
+              <td>ADH salgılanır → Akuaporin-2 artar</td>
+              <td style="color:var(--emerald); font-weight:600;">Su geri emilir, derişim düşer</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--amber);">RAAS Döngüsü</strong></td>
+              <td>Macula Densa &amp; JG (Basınç / NaCl düşer)</td>
+              <td>Jukstaglomerüler aygıt</td>
+              <td>Renin → Anjiyotensin II → Aldosteron</td>
+              <td style="color:var(--emerald); font-weight:600;">Na⁺ ve su tutulur, basınç yükselir</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3" style="flex:1;">
+        <div class="card" style="border-top:3px solid var(--cyan);">
+          <div class="card-title">⚖️ Asit-Baz Dengesi</div>
+          <p style="font-size:0.85rem; color:#CBD5E1; line-height:1.55;">
+            Fazla <strong>H⁺</strong> iyonunu salgılar, <strong>HCO₃⁻</strong> (bikarbonat) iyonunu geri kazanır. Kan pH'sını yaşam için kritik olan <strong>7,35 – 7,45</strong> aralığında sabit tutar.
+          </p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--rose);">
+          <div class="card-title">🧪 Endokrin Görevler</div>
+          <p style="font-size:0.85rem; color:#CBD5E1; line-height:1.55;">
+            <strong>Renin</strong> (tansiyon), <strong>Eritropoietin / EPO</strong> (hipoksiye yanıt olarak kemik iliğinde alyuvar üretimi) ve <strong>Kalsitriol</strong> (D vitamininin aktif formu) üretir.
+          </p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--emerald);">
+          <div class="card-title">⚡ Elektrolit Dengesi</div>
+          <p style="font-size:0.85rem; color:#CBD5E1; line-height:1.55;">
+            <strong>Na⁺, K⁺, Ca²⁺</strong> ve <strong>fosfat</strong> düzeylerini hassas biçimde ayarlar. Aldosteron, sodyumu tutarken kalp ritmi için kritik olan potasyumun (K⁺) atılımını artırır.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: ALT İDRAR YOLU & KLİNİK ==================== -->
+    <section class="slide" data-chapter="1" data-title="Alt İdrar Yolu ve Klinik Tablolar">
+      <div class="slide-header">
+        <div class="kicker">BÖLÜM 1 • ALT İDRAR YOLU &amp; KLİNİK</div>
+        <h1 class="slide-title">Üreter, Mesane, Miksiyon &amp; Yapı Bozulunca Ne Olur?</h1>
+        <p class="slide-sub">İdrarın güvenli taşınması, depolanması ve klinik bozuklukların yazılıma kapı araladığı nokta.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card flex-col" style="justify-content:space-between;">
+          <div class="card-title">🫧 Alt İdrar Yolu &amp; Miksiyon Refleksi</div>
+          <ul style="font-size:0.86rem; color:#CBD5E1; line-height:1.65; padding-left:18px;">
+            <li><strong>Üreter:</strong> Düz kasın <em>peristaltik dalgaları</em> idrarı yerçekiminden bağımsız mesaneye iter.</li>
+            <li><strong>Mesane Duvarı:</strong> <em>Ürotelyum</em> (geçiş epiteli) gerilmeye uyum sağlar; <em>uroplakinler</em> güçlü bir idrar-kan bariyeri kurar. Kapasite ~400–500 mL.</li>
+            <li><strong>Depolama Fazı:</strong> <em>Sempatik</em> sinirler detrüsör kasını gevşetir, iç sfinkteri kasar.</li>
+            <li><strong>Miksiyon (Boşaltım):</strong> Gerilme refleksiyle <em>parasempatik</em> (pelvik sinir) detrüsörü kasar; dış sfinkter (pudendal sinir, istemli) gevşer.</li>
+          </ul>
+          <div class="callout amber">
+            <strong>Klinik Köprü:</strong> Biyolojik yapı bozulduğunda tanı, erken tahmin, takip ve tedavide yazılım ve yapay zekâ devreye girer.
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:12px;">
+          <div class="card" style="border-left:3px solid var(--amber);">
+            <div class="card-title" style="color:var(--amber);">🪨 Böbrek Taşı</div>
+            <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5;">Mineral kristalleri birikir; üreterde tıkanma, Bowman basıncında artış ve şiddetli ağrıya yol açar.</p>
+          </div>
+          <div class="card" style="border-left:3px solid var(--rose);">
+            <div class="card-title" style="color:var(--rose);">🦠 İdrar Yolu Enfeksiyonu</div>
+            <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5;">Üretradan giren bakteriler mesaneye (sistit), tedavi edilmezse böbreğe (piyelonefrit) çıkabilir.</p>
+          </div>
+          <div class="card" style="border-left:3px solid var(--cyan);">
+            <div class="card-title" style="color:var(--cyan);">⚡ Akut Böbrek Hasarı (AKI)</div>
+            <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5;">Saatler veya günler içinde GFR ani düşer; yoğun bakımda erken yazılım uyarıları hayat kurtarır.</p>
+          </div>
+          <div class="card" style="border-left:3px solid var(--violet);">
+            <div class="card-title" style="color:#D8B4FE;">📉 Kronik Böbrek Hastalığı</div>
+            <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5;">3 aydan uzun süren kalıcı hasardır. <strong>Diyabet</strong> ve <strong>hipertansiyon</strong> en sık nedenlerdir.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: SİNEMATİK VİDEO-TARZI ÖZET ANİMASYON ==================== -->
+    <section class="slide" data-chapter="1" data-title="Sinematik Özet: Bir Damla Kanın İdrara Dönüşümü">
+      <div class="slide-header" style="margin-bottom:8px;">
+        <div class="kicker">BÖLÜM 1 • SİNEMATİK ÖZET ANİMASYON</div>
+        <h1 class="slide-title">Bir Damla Kanın İdrara Dönüşümü</h1>
+      </div>
+
+      <div class="card flex-col" style="flex:1; padding:12px 16px; justify-content:space-between;">
+        <!-- Live Telemetry Counters -->
+        <div class="grid-3" style="gap:10px;">
+          <div style="background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.3); border-radius:10px; padding:7px 12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.76rem; color:var(--text-muted);">Kalan Süzüntü Hacmi</span>
+            <strong id="vidVol" style="font-family:var(--font-mono); color:var(--cyan); font-size:1rem;">%100</strong>
+          </div>
+          <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:7px 12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.76rem; color:var(--text-muted);">Glikoz Geri Emilimi</span>
+            <strong id="vidGlu" style="font-family:var(--font-mono); color:var(--emerald); font-size:1rem;">%0</strong>
+          </div>
+          <div style="background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); border-radius:10px; padding:7px 12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.76rem; color:var(--text-muted);">İdrar Yoğunluğu</span>
+            <strong id="vidOsm" style="font-family:var(--font-mono); color:var(--amber); font-size:1rem;">300 mOsm/L</strong>
+          </div>
+        </div>
+
+        <!-- Canvas Player -->
+        <div style="position:relative; flex:1; min-height:210px; background:#040812; border:1px solid rgba(148,163,184,0.2); border-radius:14px; overflow:hidden;">
+          <canvas id="nephronVideoCanvas" style="width:100%; height:100%; display:block;"></canvas>
+        </div>
+
+        <!-- Narration Subtitle Bar -->
+        <div id="vidSubtitle" style="background:rgba(6,182,212,0.12); border:1px solid rgba(6,182,212,0.35); border-radius:10px; padding:9px 14px; font-size:0.86rem; color:#F8FAFC; text-align:center; font-weight:500;">
+          1. Renal Arter Girişi: Dakikada ~1,2 L kan böbreğe girer; alyuvarlar, proteinler, glikoz, su ve üre taşınır.
+        </div>
+
+        <!-- Player Controls & 6-Chapter Scrubber -->
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; gap:6px;">
+            <button class="btn-pill active" id="vidPlayBtn" onclick="toggleNephronVideo()">⏸ Duraklat</button>
+            <button class="btn-pill" onclick="restartNephronVideo()">↺ Başa Sar</button>
+            <button class="btn-pill" id="vidSpeedBtn" onclick="cycleVideoSpeed()">Hız: 1x</button>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;" id="vidChapters">
+            <button class="btn-pill active" onclick="jumpVideoChapter(0)">1. Arter</button>
+            <button class="btn-pill" onclick="jumpVideoChapter(1)">2. Glomerulus</button>
+            <button class="btn-pill" onclick="jumpVideoChapter(2)">3. Proksimal</button>
+            <button class="btn-pill" onclick="jumpVideoChapter(3)">4. Henle</button>
+            <button class="btn-pill" onclick="jumpVideoChapter(4)">5. Toplama</button>
+            <button class="btn-pill" onclick="jumpVideoChapter(5)">6. Mesane</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: YAZILIM BİR SİSTEMİ NASIL GÖRÜR? ==================== -->
+    <section class="slide" data-chapter="2" data-title="Yazılım Bir Sistemi Nasıl Görür?">
+      <div class="slide-header">
+        <div class="kicker emerald">BÖLÜM 2 • YAZILIMIN TEMEL MANTIĞI</div>
+        <h1 class="slide-title">Yazılım Bir Sistemi Nasıl Görür?</h1>
+        <p class="slide-sub">Teknik jargona boğulmadan: Her yazılım sistemi aslında doğadaki gibi bir girdi, karar ve geri bildirim döngüsüdür.</p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="card" style="border-top:3px solid var(--cyan);">
+          <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--cyan);">ADIM 01</div>
+          <div class="card-title" style="margin-top:4px;">📥 GİRDİ (Veri)</div>
+          <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">Sensör ölçümü, kan tahlili, BT görüntüsü veya basınç değeri sisteme ham veri olarak girer.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--violet);">
+          <div style="font-family:var(--font-mono); font-size:0.75rem; color:#D8B4FE;">ADIM 02</div>
+          <div class="card-title" style="margin-top:4px;">⚙️ İŞLEME &amp; FİLTRE</div>
+          <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">Kurallar veya yapay zekâ modelleri veriyi temizler, eşik değerlerle kıyaslar ve anlam çıkarır.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--amber);">
+          <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--amber);">ADIM 03</div>
+          <div class="card-title" style="margin-top:4px;">🔄 GERİ BİLDİRİM</div>
+          <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">Çıktı hedeften saparsa (ör. basınç yükselirse) sistem kendini otomatik olarak düzeltir.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--emerald);">
+          <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--emerald);">ADIM 04</div>
+          <div class="card-title" style="margin-top:4px;">✅ GÜVENLİ EYLEM</div>
+          <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">Hekime erken uyarı verilir, makine klemplenir veya doğru organ eşleştirmesi üretilir.</p>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1; display:flex; align-items:center; justify-content:space-between; gap:20px; border-color:rgba(16,185,129,0.35);">
+        <div style="flex:1;">
+          <div class="card-title" style="color:var(--emerald); font-size:1.1rem;">💡 Yazılım Mühendisleri Böbreğe Neden Hayran Kalır?</div>
+          <p style="font-size:0.92rem; color:#E2E8F0; line-height:1.6;">
+            Çünkü böbrek; <strong>7/24 kesintisiz çalışan</strong>, hata toleransı yüksek (tek böbrekle bile yaşamı sürdürebilen), gerçek zamanlı sensörlerle (osmoreseptör, macula densa) çalışan ve kapalı çevrim geri bildirimle kendini koruyan kusursuz bir <strong>veri ve kaynak yönetim sistemidir</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: ÇOK AZ KOD, ÇOK NET MANTIK ==================== -->
+    <section class="slide" data-chapter="2" data-title="Çok Az Kod, Çok Net Mantık: Canlı Simülasyon">
+      <div class="slide-header">
+        <div class="kicker emerald">BÖLÜM 2 • CANLI MİKRO SİMÜLASYON</div>
+        <h1 class="slide-title">Çok Az Kod, Çok Net Mantık</h1>
+        <p class="slide-sub">Sadece 14 satır yalın Python koduyla hem biyolojik eşik mantığını hem diyaliz güvenliğini canlı izleyelim.</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="card flex-col" style="justify-content:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-family:var(--font-mono); font-size:0.76rem; color:var(--emerald);">nefron_ve_guvenlik.py</span>
+            <span style="font-size:0.74rem; color:var(--text-muted);">Adım adım vurgu ile çalışır</span>
+          </div>
+          <div class="code-box" id="liveCodeBox">
+            <div class="code-line" data-ln="1"><span class="kw">def</span> <span class="fn">sistem_kontrol</span>(kan_sekeri, hava_kabarcigi):</div>
+            <div class="code-line" data-ln="2">    <span class="cm"># 1. Diyaliz güvenlik kontrolü (Hata anında dur!)</span></div>
+            <div class="code-line" data-ln="3">    <span class="kw">if</span> hava_kabarcigi == <span class="kw">True</span>:</div>
+            <div class="code-line" data-ln="4">        <span class="kw">return</span> <span class="str">"ALARM: Pompayı durdur, hattı klemple!"</span></div>
+            <div class="code-line" data-ln="5"></div>
+            <div class="code-line" data-ln="6">    <span class="cm"># 2. Nefron glikoz eşiği (~180 mg/dL)</span></div>
+            <div class="code-line" data-ln="7">    <span class="kw">if</span> kan_sekeri &gt; <span class="num">180</span>:</div>
+            <div class="code-line" data-ln="8">        <span class="kw">return</span> <span class="str">"UYARI: Taşıyıcılar doydu → Glikozüri"</span></div>
+            <div class="code-line" data-ln="9"></div>
+            <div class="code-line" data-ln="10">    <span class="cm"># 3. Normal homeostazi durumu</span></div>
+            <div class="code-line" data-ln="11">    <span class="kw">return</span> <span class="str">"NORMAL: Glikoz %100 geri emildi."</span></div>
+          </div>
+        </div>
+
+        <div class="card flex-col" style="justify-content:space-between;">
+          <div>
+            <div class="card-title">▶ Kodu Canlı Çalıştır</div>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">Bir hasta senaryosu seçin ve kodun satır satır karar verişini izleyin:</p>
+            <div class="flex-col" style="gap:8px;">
+              <button class="btn-pill emerald-btn active" id="scBtn0" onclick="selectCodeScenario(0)">1. Normal Hasta (Şeker: 95 mg/dL, Hava: Yok)</button>
+              <button class="btn-pill" id="scBtn1" onclick="selectCodeScenario(1)">2. Yüksek Kan Şekeri (Şeker: 260 mg/dL, Hava: Yok)</button>
+              <button class="btn-pill danger" id="scBtn2" onclick="selectCodeScenario(2)">3. Diyaliz Hava Kabarcığı (Hava: VAR!)</button>
+            </div>
+            <button class="btn-pill active" style="width:100%; margin-top:12px; padding:10px;" onclick="runCodeSimulation()">▶ Senaryoyu Çalıştır</button>
+          </div>
+
+          <div style="background:#050A14; border:1px solid var(--border-subtle); border-radius:12px; padding:14px;">
+            <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--cyan); margin-bottom:6px;">SİSTEM ÇIKTISI &amp; BİYOLOJİK AÇIKLAMA</div>
+            <div id="codeOutput" style="font-family:var(--font-mono); font-size:0.9rem; font-weight:700; color:var(--emerald); margin-bottom:6px;">
+              NORMAL: Glikoz %100 geri emildi.
+            </div>
+            <div id="codeBioExplain" style="font-size:0.82rem; color:#CBD5E1; line-height:1.45;">
+              Proksimal tübüldeki SGLT2 taşıyıcıları 95 mg/dL glikozun tamamını kana geri alır; idrarda glikoz çıkmaz.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: MİMARİ BENZETMELER ==================== -->
+    <section class="slide" data-chapter="3" data-title="Mimari Benzetmeler: Nefrondan Bilgisayar Mühendisliğine">
+      <div class="slide-header">
+        <div class="kicker amber">BÖLÜM 3 • MİMARİ BENZETMELER</div>
+        <h1 class="slide-title">Nefrondan Bilgisayar Mühendisliğine Paralellikler</h1>
+        <p class="slide-sub">İki farklı disiplinin aynı mühendislik problemlerine (filtreleme, bellek, denge, koruma) ürettiği çözümler.</p>
+      </div>
+
+      <div class="grid-2" style="flex:1; gap:14px;">
+        <div class="card" style="cursor:pointer; border-left:4px solid var(--cyan);" onclick="highlightAnalogy(this)">
+          <div class="card-title">🛡️ Filtrasyon Bariyeri ↔ API Gateway &amp; Firewall</div>
+          <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">
+            Glomerulus boyut ve elektrik yüküne göre ilk elemeyi yapar; alyuvar ve albümini geçirmez. Yazılımda <strong>API Gateway</strong> de yetkisiz veya hatalı büyük paketleri çekirdeğe ulaşmadan reddeder.
+          </p>
+        </div>
+
+        <div class="card" style="cursor:pointer; border-left:4px solid var(--emerald);" onclick="highlightAnalogy(this)">
+          <div class="card-title">♻️ Proksimal Tübül ↔ Garbage Collection &amp; Bellek</div>
+          <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">
+            Süzüntüdeki değerli kaynaklar (glikoz, amino asit, su) kurtarılıp kana geri alınır; yalnızca atık (üre) bırakılır. Yazılımda <strong>Garbage Collector</strong> da aktif veriyi koruyup çöp belleği temizler.
+          </p>
+        </div>
+
+        <div class="card" style="cursor:pointer; border-left:4px solid var(--amber);" onclick="highlightAnalogy(this)">
+          <div class="card-title">🎛️ ADH &amp; RAAS ↔ PID Kontrolcü &amp; Auto-Scaling</div>
+          <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">
+            Sensör (osmoreseptör / macula densa) sapmayı ölçer, sistem hormonla dengeye döner. Bulut sistemlerde <strong>Auto-Scaling</strong> ve <strong>PID kontrolcüler</strong> yük artınca kaynak açarak dengeyi korur.
+          </p>
+        </div>
+
+        <div class="card" style="cursor:pointer; border-left:4px solid var(--violet);" onclick="highlightAnalogy(this)">
+          <div class="card-title">🚦 Otoregülasyon ↔ Rate Limiter &amp; Circuit Breaker</div>
+          <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">
+            Dış kan basıncı 80–180 mmHg arasında dalgalansa da nefron iç akışı sabit tutar. Yazılımda <strong>Rate Limiter</strong> ani trafik patlamalarında sunucuyu çökmeden korur.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout amber" style="margin-top:12px;">
+        <strong>Bilimsel Not:</strong> Benzetme bir eşitlik değil, disiplinler arası anlama köprüsüdür. Biyolojik doku canlı, kendini onaran ve evrimsel olarak optimize olmuş bir yapıdır. Şimdi benzetmeden çıkıp <strong>gerçek hayatta yazılımın böbreğe dokunduğu</strong> yerlere geçiyoruz.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: GERÇEK HAYAT HARİTASI ==================== -->
+    <section class="slide" data-chapter="4" data-title="Gerçek Hayat: Yazılım Böbreğe Nerede Dokunuyor?">
+      <div class="slide-header">
+        <div class="kicker violet">BÖLÜM 4 • GERÇEK HAYATTA TEMAS &amp; YAPAY ZEKÂ</div>
+        <h1 class="slide-title">Yazılım Böbreğe Nerede Dokunuyor?</h1>
+        <p class="slide-sub">Bir hastanın klinik yolculuğu: Böbreğin her katmanı bugün gerçek bir klinik yazılımın veya yapay zekânın girdisidir.</p>
+      </div>
+
+      <div class="grid-5" style="flex:1; align-items:stretch;">
+        <div class="card flex-col" style="border-top:3px solid var(--cyan); cursor:pointer;" onclick="goToSlide(13)">
+          <div style="font-size:1.7rem;">🩻</div>
+          <div class="card-title">1. Görüntüleme</div>
+          <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5; flex:1;">BT, MR ve ultrason kesitlerinde derin öğrenme (CNN) böbreği, taşı ve tümörü piksel piksel çizer.</p>
+          <span style="font-size:0.74rem; color:var(--cyan); font-weight:600;">Slayt 14 →</span>
+        </div>
+
+        <div class="card flex-col" style="border-top:3px solid var(--emerald); cursor:pointer;" onclick="goToSlide(14)">
+          <div style="font-size:1.7rem;">🧪</div>
+          <div class="card-title">2. Laboratuvar &amp; Göz</div>
+          <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5; flex:1;">eGFR formülleri, 48 saat önceden AKI tahmini ve retina fotoğrafından KBH taraması.</p>
+          <span style="font-size:0.74rem; color:var(--emerald); font-weight:600;">Slayt 15 →</span>
+        </div>
+
+        <div class="card flex-col" style="border-top:3px solid var(--violet); cursor:pointer;" onclick="goToSlide(13)">
+          <div style="font-size:1.7rem;">🔬</div>
+          <div class="card-title">3. Dijital Patoloji</div>
+          <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5; flex:1;">Biyopsi kesitleri (WSI) taranır; yapay zekâ glomerülleri otomatik bulup sayar ve hasarı oranlar.</p>
+          <span style="font-size:0.74rem; color:#D8B4FE; font-weight:600;">Slayt 14 →</span>
+        </div>
+
+        <div class="card flex-col" style="border-top:3px solid var(--rose); cursor:pointer;" onclick="goToSlide(15)">
+          <div style="font-size:1.7rem;">🩺</div>
+          <div class="card-title">4. Diyaliz Yazılımı</div>
+          <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5; flex:1;">Basınç, hava ve ısı sensörlerini milisaniyede okuyan gömülü <em>fail-safe</em> kontrol yazılımı.</p>
+          <span style="font-size:0.74rem; color:var(--rose); font-weight:600;">Slayt 16 →</span>
+        </div>
+
+        <div class="card flex-col" style="border-top:3px solid var(--amber); cursor:pointer;" onclick="goToSlide(16)">
+          <div style="font-size:1.7rem;">🤝</div>
+          <div class="card-title">5. Nakil Algoritması</div>
+          <p style="font-size:0.82rem; color:#CBD5E1; line-height:1.5; flex:1;">ABO/HLA uyumsuz çiftleri çapraz takas halkalarıyla buluşturan graf optimizasyon algoritması.</p>
+          <span style="font-size:0.74rem; color:var(--amber); font-weight:600;">Slayt 17 →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 14: TIBBİ GÖRÜNTÜLEME & PATOLOJİ ==================== -->
+    <section class="slide" data-chapter="4" data-title="Tıbbi Görüntüleme (BT Segmentasyon) ve Dijital Patoloji">
+      <div class="slide-header">
+        <div class="kicker violet">BÖLÜM 4 • GÖRÜNTÜLEME &amp; DİJİTAL PATOLOJİ</div>
+        <h1 class="slide-title">Yapay Zekâ Böbreği Piksel Piksel Çiziyor</h1>
+        <p class="slide-sub">Konvolüsyonel Sinir Ağları (CNN / U-Net) ile BT kesitlerinde otomatik böbrek, tümör ve taş bölütlemesi.</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <!-- Left: Interactive CT Segmentation Viewer -->
+        <div class="card flex-col" style="justify-content:space-between;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-family:var(--font-mono); font-size:0.76rem; color:var(--cyan);">CANLI BT SEGMENTASYON ÖNİZLEME</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-pill" id="ctBtnRaw" onclick="setCtMode(0)">Ham BT</button>
+              <button class="btn-pill" id="ctBtnKid" onclick="setCtMode(55)">AI Böbrek Maskesi</button>
+              <button class="btn-pill active" id="ctBtnAll" onclick="setCtMode(100)">AI Tümör &amp; Taş</button>
+            </div>
+          </div>
+
+          <div style="position:relative; flex:1; min-height:210px; background:#03060C; border-radius:12px; border:1px solid rgba(148,163,184,0.2); overflow:hidden; margin:8px 0;">
+            <canvas id="ctCanvas" style="width:100%; height:100%; display:block;"></canvas>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">
+              <span>◀ Ham BT Kesiti</span>
+              <span style="color:var(--cyan); font-family:var(--font-mono);">AI Maske Karşılaştırma Kaydırıcısı</span>
+              <span>AI Segmentasyon ▶</span>
+            </div>
+            <input type="range" id="ctSlider" min="0" max="100" value="100" oninput="drawCtCanvas()">
+          </div>
+        </div>
+
+        <!-- Right: How CNN learns + Digital Pathology -->
+        <div class="flex-col">
+          <div class="card">
+            <div class="card-title">🧠 Sinir Ağı (CNN) Nasıl Öğreniyor?</div>
+            <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.55;">
+              Uzman radyologların çizdiği etiketli BT kesitleriyle (ör. <strong>KiTS19</strong> açık veri seti) eğitilir. İlk katmanlar kenarları, derin katmanlar organ sınırını tanır. Her tahminde hata (<em>kayıp fonksiyonu</em>) hesaplanır ve <strong>geri yayılım</strong> (backpropagation) ile ağırlıklar güncellenir.
+            </p>
+            <div style="margin-top:8px; font-family:var(--font-mono); font-size:0.76rem; color:#67E8F9;">
+              Kullanım: Polikistik böbrekte hacim takibi • Tümör sınırı • Taş ölçümü
+            </div>
+          </div>
+
+          <div class="card" style="flex:1; border-color:rgba(168,85,247,0.38); background:rgba(168,85,247,0.08);">
+            <div class="card-title" style="color:#D8B4FE;">🔬 Dijital Patoloji (Biyopsi Kesitleri)</div>
+            <p style="font-size:0.85rem; color:#E2E8F0; line-height:1.55;">
+              Böbrek biyopsi lamları yüksek çözünürlüklü taranır (<em>Whole Slide Imaging</em>). Yapay zekâ, yüzlerce kesit içinde sağlıklı ve sklerotik (hasarlı) <strong>glomerülleri saniyeler içinde bulup sayar</strong>. Patoloğun yerine geçmez; ölçümü hızlandırır ve standartlaştırır.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 15: LABORATUVAR, AKI & RETİNA ==================== -->
+    <section class="slide" data-chapter="4" data-title="Laboratuvar, AKI Tahmini ve Gözden Böbreğe Yapay Zekâ">
+      <div class="slide-header">
+        <div class="kicker violet">BÖLÜM 4 • LABORATUVAR &amp; ERKEN TAHMİN</div>
+        <h1 class="slide-title">Kan Değerinden ve Gözden Böbrek Tahmini</h1>
+        <p class="slide-sub">Klinik formüllerden derin öğrenmeye: eGFR hesabı, 48 saat önceden AKI tahmini ve retinadan KBH tespiti.</p>
+      </div>
+
+      <div class="grid-3" style="flex:1; align-items:stretch;">
+        <!-- Live CKD-EPI 2021 eGFR Calculator -->
+        <div class="card flex-col" style="justify-content:space-between; border-top:3px solid var(--cyan);">
+          <div>
+            <div class="card-title">🧮 Canlı eGFR (CKD-EPI 2021)</div>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+              Irk katsayısı 2021'de kaldırıldı (<em>Inker et al., NEJM 2021</em>).
+            </p>
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:0.82rem;">
+              <label style="display:flex; justify-content:space-between; align-items:center;">
+                <span>Kreatinin (mg/dL):</span>
+                <input type="number" id="inScr" value="0.9" step="0.1" min="0.3" max="12" oninput="calcEgfr()" style="width:82px; background:#050A14; color:#fff; border:1px solid var(--border-subtle); border-radius:6px; padding:4px 8px; font-family:var(--font-mono);">
+              </label>
+              <label style="display:flex; justify-content:space-between; align-items:center;">
+                <span>Yaş:</span>
+                <input type="number" id="inAge" value="35" min="18" max="95" oninput="calcEgfr()" style="width:82px; background:#050A14; color:#fff; border:1px solid var(--border-subtle); border-radius:6px; padding:4px 8px; font-family:var(--font-mono);">
+              </label>
+              <label style="display:flex; justify-content:space-between; align-items:center;">
+                <span>Cinsiyet:</span>
+                <select id="inSex" onchange="calcEgfr()" style="width:82px; background:#050A14; color:#fff; border:1px solid var(--border-subtle); border-radius:6px; padding:4px 6px;">
+                  <option value="F">Kadın</option>
+                  <option value="M">Erkek</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div style="background:#050A14; border-radius:10px; padding:10px; text-align:center; border:1px solid rgba(6,182,212,0.35);">
+            <div id="egfrVal" style="font-family:var(--font-display); font-size:1.6rem; font-weight:800; color:var(--emerald);">89 mL/dk</div>
+            <div id="egfrStage" style="font-size:0.76rem; color:#6EE7B7; font-weight:600;">Evre 1–2 (Normal / Hafif)</div>
+          </div>
+        </div>
+
+        <!-- DeepMind AKI -->
+        <div class="card flex-col" style="justify-content:space-between; border-top:3px solid var(--amber);">
+          <div>
+            <div class="card-title">⚡ Akut Böbrek Hasarı (AKI)</div>
+            <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.55;">
+              DeepMind'ın elektronik hasta kayıtlarıyla eğittiği derin öğrenme modeli, AKI gelişimini <strong>48 saate kadar önceden</strong> tahmin etti:
+            </p>
+            <div style="display:flex; gap:10px; margin:12px 0;">
+              <div style="flex:1; background:rgba(245,158,11,0.12); border-radius:10px; padding:10px; text-align:center;">
+                <div style="font-size:1.35rem; font-weight:800; color:var(--amber);">%55,8</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Tüm AKI vakaları</div>
+              </div>
+              <div style="flex:1; background:rgba(16,185,129,0.12); border-radius:10px; padding:10px; text-align:center;">
+                <div style="font-size:1.35rem; font-weight:800; color:var(--emerald);">%90,2</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Diyaliz gerektirenler</div>
+              </div>
+            </div>
+          </div>
+          <div class="callout amber" style="font-size:0.78rem;">
+            <strong>Sınır:</strong> Her doğru uyarıya ~2 yanlış alarm düşüyor (<em>Tomašev et al., Nature 2019</em>).
+          </div>
+        </div>
+
+        <!-- Retina to Kidney -->
+        <div class="card flex-col" style="justify-content:space-between; border-top:3px solid var(--violet);">
+          <div>
+            <div class="card-title">👁️ Gözden Böbreğe (Retina AI)</div>
+            <p style="font-size:0.84rem; color:#CBD5E1; line-height:1.55;">
+              Göz dibi (retina) fotoğrafından kronik böbrek hastalığı (KBH) tespiti yapan derin öğrenme modeli doğrulama kümesinde <strong>AUC 0,91</strong> başarısına ulaştı (<em>Sabanayagam et al., Lancet Digital Health 2020</em>).
+            </p>
+          </div>
+          <div class="callout violet" style="font-size:0.8rem;">
+            <strong>Biyolojik Bağlantı:</strong> Retina ve glomerulus aynı tür <strong>ince damar ağına</strong> sahiptir; diyabet ve hipertansiyon ikisini de eşzamanlı etkiler.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 16: DİYALİZ FAIL-SAFE DEMOSU ==================== -->
+    <section class="slide" data-chapter="4" data-title="Tedavi: Diyaliz Makinesi Fail-Safe Kontrol Demosu">
+      <div class="slide-header">
+        <div class="kicker rose">BÖLÜM 4 • TEDAVİ &amp; GÖMÜLÜ GÜVENLİK YAZILIMI</div>
+        <h1 class="slide-title">Diyaliz Makinesi: Canlı Fail-Safe Kontrol Demosu</h1>
+        <p class="slide-sub">Sensörler milisaniye içinde hata algıladığında kan pompasını durdurur ve venöz hattı kelepçeler (fail-safe).</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="card flex-col" id="dialysisCard" style="justify-content:space-between;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--cyan);">KAPALI KAN DEVRESİ SİMÜLASYONU</span>
+            <span id="dialStatusBadge" style="padding:4px 10px; border-radius:999px; font-size:0.76rem; font-weight:700; background:rgba(16,185,129,0.2); color:#6EE7B7;">● NORMAL ÇALIŞMA</span>
+          </div>
+
+          <svg viewBox="0 0 540 200" style="width:100%; max-height:205px;">
+            <!-- Blood loop path -->
+            <path d="M55,100 L145,100 L225,55 L345,55 L425,100 L485,100" fill="none" stroke="#F43F5E" stroke-width="6" stroke-linecap="round"/>
+            <path d="M485,100 L485,165 L55,165 L55,100" fill="none" stroke="#3B82F6" stroke-width="5" stroke-dasharray="6 4" opacity="0.55"/>
+
+            <!-- Animated Blood Particle -->
+            <circle id="bloodDot" cx="90" cy="100" r="7" fill="#FDA4AF"/>
+
+            <!-- Nodes -->
+            <rect x="15" y="75" width="75" height="50" rx="10" fill="#0C1526" stroke="#94A3B8" stroke-width="2"/>
+            <text x="52" y="104" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">HASTA</text>
+
+            <circle id="pumpCircle" cx="155" cy="100" r="24" fill="#0C1526" stroke="#06B6D4" stroke-width="2.5"/>
+            <text x="155" y="104" text-anchor="middle" fill="#67E8F9" font-size="10" font-weight="700">POMPA</text>
+
+            <rect x="235" y="30" width="105" height="50" rx="10" fill="rgba(16,185,129,0.16)" stroke="#10B981" stroke-width="2"/>
+            <text x="287" y="53" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="700">DİYALİZER</text>
+            <text x="287" y="68" text-anchor="middle" fill="#94A3B8" font-size="9.5">Yarı geçirgen zar</text>
+
+            <rect id="airDetBox" x="375" y="75" width="75" height="50" rx="10" fill="#0C1526" stroke="#F59E0B" stroke-width="2"/>
+            <text x="412" y="98" text-anchor="middle" fill="#FCD34D" font-size="10" font-weight="700">HAVA</text>
+            <text x="412" y="112" text-anchor="middle" fill="#FCD34D" font-size="10" font-weight="700">DEDEK.</text>
+
+            <!-- Venous Clamp -->
+            <rect id="venousClamp" x="462" y="82" width="12" height="36" rx="3" fill="#10B981"/>
+            <text x="468" y="72" text-anchor="middle" fill="#CBD5E1" font-size="9.5">KLEMP</text>
+          </svg>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-pill emerald-btn active" id="dlBtn0" onclick="setDialysisState('normal')">✓ Normal Çalışma</button>
+            <button class="btn-pill danger" id="dlBtn1" onclick="setDialysisState('air')">⚠️ Hava Kabarcığı Simüle Et</button>
+            <button class="btn-pill danger" id="dlBtn2" onclick="setDialysisState('pressure')">⚠️ Basınç / Sızıntı Hatası</button>
+          </div>
+        </div>
+
+        <!-- Right: Telemetry & Log -->
+        <div class="card flex-col" style="justify-content:space-between;">
+          <div class="card-title">📊 Canlı Sensör Telemetrisi</div>
+          <div class="flex-col" style="gap:10px; font-family:var(--font-mono); font-size:0.82rem;">
+            <div style="display:flex; justify-content:space-between; padding:8px 10px; background:#050A14; border-radius:8px;">
+              <span>Kan Pompası Akışı</span><strong id="telFlow" style="color:var(--cyan);">300 mL/dk</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 10px; background:#050A14; border-radius:8px;">
+              <span>Venöz Basınç</span><strong id="telPress" style="color:var(--emerald);">120 mmHg</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 10px; background:#050A14; border-radius:8px;">
+              <span>Diyalizat Isısı</span><strong style="color:#E2E8F0;">37.0 °C</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 10px; background:#050A14; border-radius:8px;">
+              <span>Hava Dedektörü</span><strong id="telAir" style="color:var(--emerald);">TEMİZ</strong>
+            </div>
+          </div>
+
+          <div class="callout" id="dialLog" style="font-family:var(--font-mono); font-size:0.78rem;">
+            [OK] Tüm sensörler güvenli aralıkta. Difüzyon ve ultrafiltrasyon stabil.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 17: NAKİL EŞLEŞTİRME ALGORİTMASI ==================== -->
+    <section class="slide" data-chapter="4" data-title="Tedavi: Böbrek Nakli Çapraz Eşleştirme Algoritması">
+      <div class="slide-header">
+        <div class="kicker violet">BÖLÜM 4 • TEDAVİ &amp; GRAF ALGORİTMASI</div>
+        <h1 class="slide-title">Böbrek Nakli: Çapraz Eşleştirme Algoritması</h1>
+        <p class="slide-sub">ABO kan grubu ve HLA doku uyumu olmayan çiftleri tek bir kapalı takas halkasında buluşturan Nobel ödüllü yaklaşım.</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <!-- Left: Interactive Kidney Exchange Graph -->
+        <div class="card flex-col" style="justify-content:space-between;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--cyan);">3'LÜ ÇAPRAZ TAKAS GRAFI</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-pill active" onclick="runKidneyMatch()">▶ Eşleştirme Algoritmasını Çalıştır</button>
+              <button class="btn-pill" onclick="resetKidneyMatch()">↺ Sıfırla</button>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 520 220" style="width:100%; max-height:225px;">
+            <defs>
+              <marker id="arrMatch" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+              </marker>
+            </defs>
+            <!-- Directed Match Edges (Hidden initially) -->
+            <path id="edge12" d="M210,58 Q260,30 310,58" fill="none" stroke="#10B981" stroke-width="3.5" stroke-dasharray="200" stroke-dashoffset="200" marker-end="url(#arrMatch)" style="transition: stroke-dashoffset 0.7s ease;"/>
+            <path id="edge23" d="M385,112 Q380,165 325,172" fill="none" stroke="#10B981" stroke-width="3.5" stroke-dasharray="200" stroke-dashoffset="200" marker-end="url(#arrMatch)" style="transition: stroke-dashoffset 0.7s ease 0.4s;"/>
+            <path id="edge31" d="M195,172 Q135,165 135,112" fill="none" stroke="#10B981" stroke-width="3.5" stroke-dasharray="200" stroke-dashoffset="200" marker-end="url(#arrMatch)" style="transition: stroke-dashoffset 0.7s ease 0.8s;"/>
+
+            <!-- Pair 1 -->
+            <rect id="pair1" x="70" y="38" width="140" height="68" rx="12" fill="#0C1526" stroke="#F43F5E" stroke-width="2"/>
+            <text x="140" y="64" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">ÇİFT 1</text>
+            <text x="140" y="86" text-anchor="middle" fill="#FDA4AF" font-size="11.5">Verici: A  ✕  Alıcı: B</text>
+
+            <!-- Pair 2 -->
+            <rect id="pair2" x="310" y="38" width="140" height="68" rx="12" fill="#0C1526" stroke="#F43F5E" stroke-width="2"/>
+            <text x="380" y="64" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">ÇİFT 2</text>
+            <text x="380" y="86" text-anchor="middle" fill="#FDA4AF" font-size="11.5">Verici: B  ✕  Alıcı: O</text>
+
+            <!-- Pair 3 -->
+            <rect id="pair3" x="190" y="138" width="140" height="68" rx="12" fill="#0C1526" stroke="#F43F5E" stroke-width="2"/>
+            <text x="260" y="164" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">ÇİFT 3</text>
+            <text x="260" y="186" text-anchor="middle" fill="#FDA4AF" font-size="11.5">Verici: O  ✕  Alıcı: A</text>
+          </svg>
+
+          <div class="callout" id="matchStatus">
+            Durum: 3 çiftin hiçbiri kendi vericisiyle uyumlu değil. Algoritmayı çalıştırarak kapalı takas halkasını bulun.
+          </div>
+        </div>
+
+        <!-- Right: Algorithm explanation -->
+        <div class="flex-col">
+          <div class="card" style="flex:1;">
+            <div class="card-title">🧩 Graf Kuramı Nasıl Hayat Kurtarır?</div>
+            <p style="font-size:0.85rem; color:#CBD5E1; line-height:1.6; margin-bottom:10px;">
+              Her uyumsuz alıcı–verici çifti bir <strong>düğüm (node)</strong>, tıbbi olarak uyumlu her eşleşme ise yönlü bir <strong>kenar (edge)</strong> olarak modellenir.
+            </p>
+            <p style="font-size:0.85rem; color:#CBD5E1; line-height:1.6;">
+              Algoritma, hastane kapasitesi (genellikle 2 veya 3'lü halka sınırı) içinde <strong>en fazla hastaya nakil sağlayan</strong> ayrık halkaları bulur. Halka uzunluğu sınırlandığında problem bilgisayar biliminde <em>NP-zor</em> optimizasyon problemine dönüşür.
+            </p>
+          </div>
+
+          <div class="card" style="border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.08);">
+            <div class="card-title" style="color:var(--amber);">🏆 Akademik Köken</div>
+            <p style="font-size:0.82rem; color:#E2E8F0; line-height:1.5;">
+              <strong>Roth, Sönmez &amp; Ünver (2004)</strong> — <em>Kidney Exchange</em>, Quarterly Journal of Economics. (Alvin Roth bu piyasa tasarımı çalışmalarıyla 2012 Nobel Ekonomi Ödülü'nü aldı.)
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 18: SINIRLAR, ETİK, KAPANIŞ & KAYNAKÇA ==================== -->
+    <section class="slide" data-chapter="4" data-title="Sınırlar, Etik, Kapanış ve Kaynakça">
+      <div class="slide-header" style="margin-bottom:8px;">
+        <div class="kicker violet">BÖLÜM 4 • ETİK, SINIRLAR &amp; KAYNAKÇA</div>
+        <h1 class="slide-title">Yazılım Hekimin Yerine Geçmez; Onu Güçlendirir</h1>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:10px;">
+        <div class="card" style="padding:12px;">
+          <div class="card-title" style="font-size:0.88rem; color:var(--amber);">🔔 Yanlış Alarm</div>
+          <p style="font-size:0.78rem; color:#CBD5E1; line-height:1.45;">AKI modelinde 2:1 yanlış alarm oranı vardır. Aşırı uyarı klinisyende alarm yorgunluğu yaratır.</p>
+        </div>
+        <div class="card" style="padding:12px;">
+          <div class="card-title" style="font-size:0.88rem; color:var(--rose);">⚖️ Veri Önyargısı</div>
+          <p style="font-size:0.78rem; color:#CBD5E1; line-height:1.45;">eGFR'den ırk katsayısının kaldırılması, algoritmaların verideki önyargıyı öğrenebildiğini gösterdi.</p>
+        </div>
+        <div class="card" style="padding:12px;">
+          <div class="card-title" style="font-size:0.88rem; color:#D8B4FE;">🤖 LLM Riski</div>
+          <p style="font-size:0.78rem; color:#CBD5E1; line-height:1.45;">Büyük dil modelleri olasılıkla metin üretir; kaynaksız tıbbi bilgi halüsinasyon riski taşır.</p>
+        </div>
+        <div class="card" style="padding:12px;">
+          <div class="card-title" style="font-size:0.88rem; color:var(--cyan);">🔒 KVKK &amp; Sorumluluk</div>
+          <p style="font-size:0.78rem; color:#CBD5E1; line-height:1.45;">Sağlık verisi özel nitelikli kişisel veridir. Klinik karar ve hukuki sorumluluk her zaman hekimdedir.</p>
+        </div>
+      </div>
+
+      <div class="callout emerald" style="text-align:center; font-size:0.92rem; font-weight:600; color:#fff; margin-bottom:10px;">
+        “Biyolojik yapıyı gerçekten anlamak, yazılımın insan hayatına nerede ve nasıl dokunabileceğini görmeyi sağlar.”
+      </div>
+
+      <div class="card" style="flex:1; padding:12px 16px;">
+        <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--cyan); margin-bottom:6px; font-weight:700;">DOĞRULANMIŞ AKADEMİK KAYNAKÇA</div>
+        <ol style="font-size:0.76rem; color:#CBD5E1; line-height:1.55; padding-left:18px; columns: 2; column-gap: 24px;">
+          <li>Hall, J. E. &amp; Hall, M. E. (2021). <em>Guyton and Hall Textbook of Medical Physiology</em> (14th ed.). Elsevier.</li>
+          <li>Tomašev, N. et al. (2019). Continuous prediction of future acute kidney injury. <em>Nature</em>, 572, 116–119.</li>
+          <li>Sabanayagam, C. et al. (2020). Deep learning to detect CKD from retinal photographs. <em>Lancet Digital Health</em>, 2(6).</li>
+          <li>Inker, L. A. et al. (2021). New Creatinine- and Cystatin C-Based Equations to Estimate GFR without Race. <em>NEJM</em>, 385.</li>
+          <li>Roth, A. E., Sönmez, T., &amp; Ünver, M. U. (2004). Kidney Exchange. <em>Quarterly Journal of Economics</em>, 119(2), 457–488.</li>
+          <li>Heller, N. et al. (2021). State of the art in kidney &amp; tumor segmentation (KiTS19). <em>Medical Image Analysis</em>, 67.</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SPEAKER NOTES DRAWER -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--cyan); font-weight:700;">KONUŞMA NOTU</span>
+        <span class="speaker-pill" id="notesSpeakerPill">Nuray Lara Açar</span>
+      </div>
+      <button class="icon-btn" onclick="toggleNotes()">✕ Kapat</button>
+    </div>
+    <p id="notesText" style="font-size:0.9rem; color:#E2E8F0; line-height:1.6;"></p>
+  </aside>
+
+  <!-- SLIDE OVERVIEW MODAL -->
+  <div class="overview-modal" id="overviewModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="font-family:var(--font-display); font-size:1.4rem;">Tüm Slaytlar (18 Slayt)</h2>
+      <button class="icon-btn" onclick="toggleOverview()">✕ Kapat</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <footer class="bottom-bar">
+    <div class="speaker-badge">
+      <span>Sıradaki Konuşmacı:</span>
+      <span class="speaker-pill" id="bottomSpeakerPill">Nuray Lara Açar</span>
+    </div>
+
+    <div class="nav-controls">
+      <button class="nav-btn" id="btnPrev" onclick="prevSlide()">← Önceki</button>
+      <div class="slide-counter" id="slideCounter">01 / 18</div>
+      <button class="nav-btn" id="btnNext" onclick="nextSlide()">Sonraki →</button>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+       1. SPEAKER NOTES (9 Nuray Lara Açar / 9 Fatma Rabia Nacar)
+       ============================================================ */
+    const speakerNotes = [
+      { speaker: "Nuray Lara Açar", text: "Hocam ve arkadaşlar hoş geldiniz. Bugün Fatma Rabia ile birlikte üriner sistemi önce derin biyolojik mimarisiyle, ardından yazılım mühendisliği ve gerçek klinik yapay zekâ uygulamalarıyla ele alacağız." },
+      { speaker: "Fatma Rabia Nacar", text: "Böbreklerimiz günde 180 litre kan plazmasını süzüp bunun %99'undan fazlasını geri kazanır. Ekrandaki 4 organa tıklayarak böbrekten üretraya kadar temel akışı özetleyelim." },
+      { speaker: "Nuray Lara Açar", text: "Makro anatomide korteks, medulla piramitleri ve renal pelvise dikkat çekmek istiyoruz. Ayrıca karşılaştırmalı anatomide kedi-köpekteki renal krest ve tatlı su balıklarının seyreltik idrar adaptasyonunu ekledik." },
+      { speaker: "Fatma Rabia Nacar", text: "Mikroskobik düzeyde filtrasyon bariyeri 3 katmanlıdır: endotel hücreleri tutar, negatif yüklü bazal membran albümini iter, podositler son eleği kurar. Jukstaglomerüler aygıt ise basınç ve NaCl sensörüdür." },
+      { speaker: "Nuray Lara Açar", text: "Filtrasyon tamamen fiziksel bir basınç hesabıdır: 55 eksi 15 eksi 30 eşittir 10 mmHg. Şimdi 'Üreter Taşı' butonuna basıp Bowman basıncı artınca GFR'nin nasıl düştüğünü canlı görelim." },
+      { speaker: "Fatma Rabia Nacar", text: "Tübül segmentlerindeki taşıyıcılar günlük ilaçların doğrudan hedefidir: SGLT2 inhibitörleri, furosemid ve tiyazidler. Sağda ise 300'den 1200 mOsm/L'ye çıkan karşıt akım sistemini görüyoruz." },
+      { speaker: "Nuray Lara Açar", text: "ADH ve RAAS döngüleri vücudun kapalı çevrim kontrol mühendisliğidir. Böbrek ayrıca kan pH'sını 7,35–7,45 aralığında tutar, EPO ve aktif D vitamini üretir." },
+      { speaker: "Fatma Rabia Nacar", text: "Alt idrar yolunda ürotelyum ve miksiyon refleksini görüyoruz. Sağdaki 4 klinik tablo—taş, enfeksiyon, AKI ve KBH—artık yazılım ve yapay zekânın devreye girdiği yerlerdir." },
+      { speaker: "Nuray Lara Açar", text: "Biyoloji bölümünü bu animasyonla özetleyelim: Bir damla kanın renal arterden girip glomerulusta süzülüşünü, glikozun %100 geri emilişini ve idrara dönüşümünü adım adım izliyoruz." },
+      { speaker: "Fatma Rabia Nacar", text: "İkinci bölümde yazılımın mantığına geçiyoruz. Yazılımı karmaşık kodlar değil; Girdi, Filtreleme, Geri Bildirim ve Güvenli Eylem olarak düşündüğümüzde böbrekle ortak dili hemen görüyoruz." },
+      { speaker: "Nuray Lara Açar", text: "Kodu çok kısa tuttuk; sadece 11 satır. Şimdi 'Yüksek Kan Şekeri' ve 'Diyaliz Hava Kabarcığı' senaryolarını canlı çalıştırıp sistemin satır satır nasıl karar verdiğini görelim." },
+      { speaker: "Fatma Rabia Nacar", text: "Üçüncü bölümde mimari benzetmelerimiz var: Filtrasyon bariyeri bir API Gateway gibidir, proksimal tübül Garbage Collection'a benzer. Ama altını çiziyoruz: benzetme eşitlik değildir." },
+      { speaker: "Nuray Lara Açar", text: "Şimdi en güçlü bölümdeyiz: Gerçek hayatta yazılım böbreğe nerede dokunuyor? Görüntüleme, laboratuvar, patoloji, diyaliz ve nakil olmak üzere 5 gerçek klinik temas noktası var." },
+      { speaker: "Fatma Rabia Nacar", text: "İlk temas tıbbi görüntüleme. Kaydırıcıyı hareket ettirdiğimizde CNN yapay zekâsının BT kesitinde böbreği ve tümörü piksel piksel nasıl çizdiğini görüyoruz. Patolojide de glomerül sayımı yapılıyor." },
+      { speaker: "Nuray Lara Açar", text: "Laboratuvarda canlı CKD-EPI 2021 eGFR hesaplayıcımız var; 2021'de ırk katsayısı kaldırıldı. Ayrıca DeepMind'ın 48 saat önceden AKI tahmini ve göz dibi fotoğrafından AUC 0,91 ile KBH tespiti çok çarpıcı." },
+      { speaker: "Fatma Rabia Nacar", text: "Diyaliz makinesinde gömülü yazılım hayat kurtarır. Şimdi 'Hava Kabarcığı Simüle Et' butonuna basıp pompanın milisaniyede duruşunu ve venöz klempin kapanışını izleyelim." },
+      { speaker: "Nuray Lara Açar", text: "Böbrek naklinde uyumsuz 3 çifti Nobel ödüllü çapraz eşleştirme graf algoritmasıyla çözüyoruz. Algoritmayı çalıştırdığımızda 3 nakil birden kapalı halkada gerçekleşiyor." },
+      { speaker: "Fatma Rabia Nacar", text: "Son olarak sınırlar ve etik: Yanlış alarm, veri önyargısı, LLM riskleri ve KVKK. Özetle yazılım hekimin yerine geçmez, onu güçlendirir. Dinlediğiniz için teşekkür ederiz." }
+    ];
+
+    /* ============================================================
+       2. DECK NAVIGATION & STATE
+       ============================================================ */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let currentSlide = 0;
+
+    function updateDeckUI() {
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === currentSlide));
+
+      const ch = slides[currentSlide].dataset.chapter;
+      document.querySelectorAll('.chapter-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.ch === ch);
+      });
+
+      const pct = ((currentSlide + 1) / slides.length) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+
+      const numStr = String(currentSlide + 1).padStart(2, '0');
+      document.getElementById('slideCounter').textContent = `${numStr} / ${slides.length}`;
+      document.getElementById('btnPrev').disabled = currentSlide === 0;
+      document.getElementById('btnNext').disabled = currentSlide === slides.length - 1;
+
+      const note = speakerNotes[currentSlide];
+      const isRabia = note.speaker.includes('Rabia');
+      ['bottomSpeakerPill', 'notesSpeakerPill'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = note.speaker;
+        el.classList.toggle('rabia', isRabia);
+      });
+      document.getElementById('notesText').textContent = note.text;
+
+      // Slide-specific triggers
+      if (currentSlide === 0) startHeroParticles(); else stopHeroParticles();
+      if (currentSlide === 8) startNephronVideo(); else pauseNephronVideo();
+      if (currentSlide === 13) setTimeout(drawCtCanvas, 60);
+      if (currentSlide === 15) startDialysisAnim(); else stopDialysisAnim();
+    }
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      currentSlide = idx;
+      updateDeckUI();
+      document.getElementById('overviewModal').classList.remove('open');
+    }
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+
+    function toggleNotes() {
+      const d = document.getElementById('notesDrawer');
+      d.classList.toggle('open');
+      document.getElementById('btnNotes').classList.toggle('active', d.classList.contains('open'));
+    }
+
+    function toggleOverview() {
+      const modal = document.getElementById('overviewModal');
+      const grid = document.getElementById('overviewGrid');
+      if (!modal.classList.contains('open')) {
+        grid.innerHTML = slides.map((s, i) => `
+          <div class="overview-item ${i === currentSlide ? 'current' : ''}" onclick="goToSlide(${i})">
+            <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--cyan); margin-bottom:4px;">SLAYT ${String(i+1).padStart(2,'0')} • BÖLÜM ${s.dataset.chapter}</div>
+            <div style="font-weight:700; font-size:0.88rem; color:#fff;">${s.dataset.title}</div>
+            <div style="font-size:0.74rem; color:var(--text-muted); margin-top:6px;">🎙️ ${speakerNotes[i].speaker}</div>
+          </div>
+        `).join('');
+      }
+      modal.classList.toggle('open');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      else if (e.key.toLowerCase() === 'n') { toggleNotes(); }
+      else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+      else if (e.key === 'Escape') {
+        document.getElementById('overviewModal').classList.remove('open');
+        document.getElementById('notesDrawer').classList.remove('open');
+      }
+    });
+
+    /* ============================================================
+       3. SLIDE 1: HERO BIO-PARTICLE CANVAS
+       ============================================================ */
+    let heroAnimId = null;
+    const heroParticles = Array.from({ length: 48 }, () => ({
+      x: Math.random(), y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0008, vy: (Math.random() - 0.5) * 0.0008,
+      r: 1.5 + Math.random() * 2.5,
+      c: ['#06B6D4', '#A855F7', '#10B981', '#F43F5E'][Math.floor(Math.random() * 4)]
+    }));
+
+    function startHeroParticles() {
+      const c = document.getElementById('heroCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      function resize() { c.width = c.clientWidth; c.height = c.clientHeight; }
+      resize();
+      function loop() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        heroParticles.forEach(p => {
+          p.x = (p.x + p.vx + 1) % 1;
+          p.y = (p.y + p.vy + 1) % 1;
+          const px = p.x * c.width, py = p.y * c.height;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.c;
+          ctx.globalAlpha = 0.55;
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        heroAnimId = requestAnimationFrame(loop);
+      }
+      if (!heroAnimId) loop();
+    }
+    function stopHeroParticles() {
+      if (heroAnimId) { cancelAnimationFrame(heroAnimId); heroAnimId = null; }
+    }
+
+    /* ============================================================
+       4. SLIDE 2 & 3 & 6: INTERACTIVE BIOLOGY INSPECTORS
+       ============================================================ */
+    const organTexts = [
+      "<strong>Böbrek:</strong> Kanı dakikada ~1,2 litre hızla alır; üre, kreatinin ve fazla iyonları süzerken glikoz, amino asit ve suyun büyük kısmını geri kazanır. Ayrıca <em>renin</em>, <em>eritropoietin (EPO)</em> ve aktif <em>D vitamini</em> üretir.",
+      "<strong>Üreter:</strong> Böbrek pelvisinden mesaneye uzanan ~25–30 cm uzunluğundaki düz kas kanallarıdır. İdrarı <em>peristaltik dalgalarla</em> aktif olarak iter; böbrek taşları en sık burada tıkanma yapar.",
+      "<strong>Mesane:</strong> İç yüzeyi gerilmeye dayanıklı <em>ürotelyum</em> (geçiş epiteli) ile kaplıdır. Yaklaşık 400–500 mL idrarı güvenle depolar.",
+      "<strong>Üretra:</strong> İdrarın dışarı atıldığı son kanaldır. İstemsiz iç sfinkter ve istemli dış sfinkter sayesinde kontrollü boşaltım sağlar."
+    ];
+    function selectOrgan(idx) {
+      const colors = ['#F43F5E', '#06B6D4', '#F59E0B', '#10B981'];
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById('orgBox' + i);
+        b.setAttribute('stroke', i === idx ? colors[i] : 'rgba(148,163,184,0.3)');
+        b.setAttribute('fill', i === idx ? 'rgba(6,182,212,0.16)' : 'rgba(12,21,38,0.85)');
+      }
+      document.getElementById('organDetailBox').innerHTML = organTexts[idx];
+    }
+
+    const kidneyParts = {
+      korteks: "<strong>Korteks (Kabuk):</strong> Böbreğin dış tabakasıdır. Glomerüllerin ve renal korpüsküllerin tamamı, ayrıca proksimal ve distal tübüller bu bölgede yer alır.",
+      medulla: "<strong>Medulla &amp; Renal Piramitler:</strong> İç tabakadır. Uzun Henle kulpları ve toplama kanalları burada yer alır; idrarın yoğunlaştırıldığı tuzlu gradyanı oluşturur.",
+      kaliks: "<strong>Papilla &amp; Kaliksler:</strong> Piramitlerin ucundaki papillalardan damlayan idrar, minör ve majör kaliksler aracılığıyla toplanır.",
+      pelvis: "<strong>Renal Pelvis:</strong> Majör kalikslerin birleştiği huni biçimli havuzdur; idrarı doğrudan üretere aktarır.",
+      hilus: "<strong>Hilus:</strong> Böbreğin iç bükey giriş kapısıdır. Renal arter, renal ven ve üreter tam bu noktada buluşur."
+    };
+    function inspectKidney(key) {
+      document.getElementById('kidneyInspectBox').innerHTML = kidneyParts[key];
+    }
+
+    function selectTubule(row, text) {
+      row.parentElement.querySelectorAll('tr').forEach(r => r.classList.remove('active-row'));
+      row.classList.add('active-row');
+      document.getElementById('tubuleNote').textContent = text;
+    }
+
+    /* ============================================================
+       5. SLIDE 5: NFP PRESSURE SIMULATOR
+       ============================================================ */
+    function updateNfp() {
+      const cap = +document.getElementById('slCap').value;
+      const bow = +document.getElementById('slBow').value;
+      const onc = +document.getElementById('slOnc').value;
+      document.getElementById('valCap').textContent = cap + ' mmHg';
+      document.getElementById('valBow').textContent = bow + ' mmHg';
+      document.getElementById('valOnc').textContent = onc + ' mmHg';
+
+      const nfp = cap - bow - onc;
+      const resEl = document.getElementById('nfpResult');
+      const badge = document.getElementById('gfrBadge');
+      const bar = document.getElementById('nfpBar');
+
+      resEl.textContent = (nfp > 0 ? '+' : '') + nfp + ' mmHg';
+      const estGfr = Math.max(0, Math.round(nfp * 12.5));
+      const pct = Math.max(0, Math.min(100, (nfp / 20) * 100));
+      bar.style.width = pct + '%';
+
+      if (nfp <= 0) {
+        resEl.style.color = '#F43F5E';
+        badge.textContent = 'Süzme Durdu! (GFR ≈ 0 mL/dk)';
+        badge.style.background = 'rgba(244,63,94,0.2)'; badge.style.color = '#FDA4AF'; badge.style.borderColor = '#F43F5E';
+        bar.style.background = '#F43F5E';
+      } else if (nfp < 7) {
+        resEl.style.color = '#F59E0B';
+        badge.textContent = `Düşük GFR (~${estGfr} mL/dk)`;
+        badge.style.background = 'rgba(245,158,11,0.2)'; badge.style.color = '#FCD34D'; badge.style.borderColor = '#F59E0B';
+        bar.style.background = '#F59E0B';
+      } else {
+        resEl.style.color = '#10B981';
+        badge.textContent = `Normal / Aktif GFR (~${estGfr} mL/dk)`;
+        badge.style.background = 'rgba(16,185,129,0.2)'; badge.style.color = '#6EE7B7'; badge.style.borderColor = '#10B981';
+        bar.style.background = 'linear-gradient(90deg, #06B6D4, #10B981)';
+      }
+    }
+
+    function setNfpPreset(c, b, o, btnId) {
+      document.getElementById('slCap').value = c;
+      document.getElementById('slBow').value = b;
+      document.getElementById('slOnc').value = o;
+      ['presetNorm', 'presetStone', 'presetHypo'].forEach(id => document.getElementById(id).classList.remove('active'));
+      document.getElementById(btnId).classList.add('active');
+      updateNfp();
+    }
+
+    /* ============================================================
+       6. SLIDE 9: CINEMATIC NEPHRON VIDEO PLAYER
+       ============================================================ */
+    let vidPlaying = false, vidTime = 0, vidSpeed = 1, vidAnimId = null, lastTs = 0;
+    const vidChapters = [
+      { t: 0, label: "1. Renal Arter Girişi: Dakikada ~1,2 L kan böbreğe girer; alyuvarlar (kırmızı), su (mavi), glikoz (yeşil) ve üre (turuncu) taşınır.", vol: "%100", glu: "%0", osm: "300 mOsm/L" },
+      { t: 4, label: "2. Glomerulus Filtrasyonu: 125 mL/dk hızla süzme! Alyuvarlar ve proteinler bariyerden geri sekip damarda kalır.", vol: "%100", glu: "%0", osm: "300 mOsm/L" },
+      { t: 8, label: "3. Proksimal Tübül: Yeşil glikozların %100'ü ve suyun ~%65'i kana geri emilir!", vol: "%35", glu: "%100", osm: "300 mOsm/L" },
+      { t: 12, label: "4. Henle Kulpu & Karşıt Akım: Medulla tuz gradyanı 300'den 1200 mOsm/L'ye çıkar, su pasif çekilir.", vol: "%15", glu: "%100", osm: "900 mOsm/L" },
+      { t: 16, label: "5. Toplama Kanalı & ADH: Akuaporin-2 kapıları açılır; 180 L süzüntü 1,5 L konsantre idrara iner.", vol: "%0.8", glu: "%100", osm: "1200 mOsm/L" },
+      { t: 20, label: "6. Üreter & Mesane: Konsantre idrar peristaltik dalgalarla mesaneye ulaşır ve depolanır.", vol: "1,5 L/gün", glu: "%100", osm: "1200 mOsm/L" }
+    ];
+
+    function startNephronVideo() {
+      vidPlaying = true;
+      document.getElementById('vidPlayBtn').textContent = '⏸ Duraklat';
+      lastTs = performance.now();
+      if (!vidAnimId) vidAnimId = requestAnimationFrame(renderNephronVideo);
+    }
+
+    function pauseNephronVideo() {
+      vidPlaying = false;
+      const b = document.getElementById('vidPlayBtn');
+      if (b) b.textContent = '▶ Oynat';
+      if (vidAnimId) { cancelAnimationFrame(vidAnimId); vidAnimId = null; }
+    }
+
+    function toggleNephronVideo() {
+      if (vidPlaying) pauseNephronVideo(); else startNephronVideo();
+    }
+
+    function restartNephronVideo() { vidTime = 0; startNephronVideo(); }
+
+    function cycleVideoSpeed() {
+      vidSpeed = vidSpeed === 1 ? 1.5 : vidSpeed === 1.5 ? 2 : 1;
+      document.getElementById('vidSpeedBtn').textContent = `Hız: ${vidSpeed}x`;
+    }
+
+    function jumpVideoChapter(idx) {
+      vidTime = vidChapters[idx].t + 0.1;
+      if (!vidPlaying) renderNephronFrame();
+    }
+
+    function renderNephronVideo(ts) {
+      if (!vidPlaying) return;
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+      vidTime = (vidTime + dt * vidSpeed) % 24;
+      renderNephronFrame();
+      vidAnimId = requestAnimationFrame(renderNephronVideo);
+    }
+
+    function renderNephronFrame() {
+      const c = document.getElementById('nephronVideoCanvas');
+      if (!c) return;
+      if (c.width !== c.clientWidth || c.height !== c.clientHeight) {
+        c.width = c.clientWidth; c.height = c.clientHeight;
+      }
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const chIdx = Math.min(5, Math.floor(vidTime / 4));
+      const ch = vidChapters[chIdx];
+      document.getElementById('vidSubtitle').textContent = ch.label;
+      document.getElementById('vidVol').textContent = ch.vol;
+      document.getElementById('vidGlu').textContent = ch.glu;
+      document.getElementById('vidOsm').textContent = ch.osm;
+
+      const chBtns = document.querySelectorAll('#vidChapters button');
+      chBtns.forEach((b, i) => b.classList.toggle('active', i === chIdx));
+
+      // Draw 6 stations along pipeline
+      const stations = [
+        { x: W*0.09, y: H*0.5, name: "Renal Arter", col: "#F43F5E" },
+        { x: W*0.25, y: H*0.5, name: "Glomerulus", col: "#F43F5E" },
+        { x: W*0.42, y: H*0.5, name: "Proksimal", col: "#10B981" },
+        { x: W*0.58, y: H*0.68, name: "Henle Kulpu", col: "#A855F7" },
+        { x: W*0.75, y: H*0.5, name: "Toplama", col: "#06B6D4" },
+        { x: W*0.91, y: H*0.5, name: "Mesane", col: "#F59E0B" }
+      ];
+
+      // Pipe path
+      ctx.beginPath();
+      ctx.moveTo(stations[0].x, stations[0].y);
+      for (let i = 1; i < stations.length; i++) ctx.lineTo(stations[i].x, stations[i].y);
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Active progress highlight
+      const prog = vidTime / 24;
+      const headX = stations[0].x + (stations[5].x - stations[0].x) * prog;
+
+      // Flowing particles
+      for (let p = 0; p < 18; p++) {
+        const pt = ((vidTime * 0.14 + p / 18) % 1);
+        const seg = Math.min(4, Math.floor(pt * 5));
+        const localT = (pt * 5) - seg;
+        const px = stations[seg].x + (stations[seg+1].x - stations[seg].x) * localT;
+        const py = stations[seg].y + (stations[seg+1].y - stations[seg].y) * localT + Math.sin(pt*30 + p)*4;
+
+        let color = '#06B6D4'; // water
+        if (p % 4 === 0 && pt < 0.25) color = '#F43F5E'; // RBC stays before glomerulus
+        else if (p % 4 === 1 && pt < 0.45) color = '#10B981'; // Glucose reabsorbed at proximal
+        else if (p % 4 === 2) color = '#F59E0B'; // Urea goes all the way to bladder
+
+        if (p % 4 === 0 && pt >= 0.25) continue;
+        if (p % 4 === 1 && pt >= 0.45) continue;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      // Draw station nodes
+      stations.forEach((s, i) => {
+        const active = i === chIdx;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, active ? 22 : 16, 0, Math.PI * 2);
+        ctx.fillStyle = active ? s.col : '#0C1526';
+        ctx.fill();
+        ctx.lineWidth = active ? 3 : 2;
+        ctx.strokeStyle = s.col;
+        ctx.stroke();
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = active ? '700 12px Inter' : '500 11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.name, s.x, s.y - 28);
+      });
+
+      // Timeline progress bar at bottom of canvas
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      ctx.fillRect(20, H - 10, W - 40, 4);
+      ctx.fillStyle = '#06B6D4';
+      ctx.fillRect(20, H - 10, (W - 40) * prog, 4);
+    }
+
+    /* ============================================================
+       7. SLIDE 11: LIVE PYTHON CODE SIMULATOR
+       ============================================================ */
+    let activeScenario = 0;
+    const codeScenarios = [
+      {
+        lines: [1, 3, 7, 11],
+        out: "NORMAL: Glikoz %100 geri emildi.",
+        color: "#10B981",
+        bio: "Proksimal tübüldeki SGLT2 taşıyıcıları 95 mg/dL glikozun tamamını kana geri alır; idrarda glikoz çıkmaz."
+      },
+      {
+        lines: [1, 3, 7, 8],
+        out: "UYARI: Taşıyıcılar doydu → Glikozüri",
+        color: "#F59E0B",
+        bio: "Kan şekeri 180 mg/dL böbrek eşiğini aştığında SGLT2 taşıyıcıları doyar ve fazla glikoz idrara geçer."
+      },
+      {
+        lines: [1, 3, 4],
+        out: "ALARM: Pompayı durdur, hattı klemple!",
+        color: "#F43F5E",
+        bio: "Hava embolisi hayati tehlikedir; diyaliz kontrol yazılımı milisaniyede pompayı kesip hattı kapatır."
+      }
+    ];
+
+    function selectCodeScenario(idx) {
+      activeScenario = idx;
+      [0,1,2].forEach(i => document.getElementById('scBtn' + i).classList.toggle('active', i === idx));
+    }
+
+    function runCodeSimulation() {
+      const sc = codeScenarios[activeScenario];
+      const allLines = document.querySelectorAll('#liveCodeBox .code-line');
+      allLines.forEach(l => l.classList.remove('hl'));
+
+      sc.lines.forEach((ln, step) => {
+        setTimeout(() => {
+          allLines.forEach(l => l.classList.remove('hl'));
+          const target = document.querySelector(`#liveCodeBox .code-line[data-ln="${ln}"]`);
+          if (target) target.classList.add('hl');
+          if (step === sc.lines.length - 1) {
+            const outEl = document.getElementById('codeOutput');
+            outEl.textContent = sc.out;
+            outEl.style.color = sc.color;
+            document.getElementById('codeBioExplain').textContent = sc.bio;
+          }
+        }, step * 320);
+      });
+    }
+
+    function highlightAnalogy(card) {
+      card.parentElement.querySelectorAll('.card').forEach(c => c.style.boxShadow = 'none');
+      card.style.boxShadow = '0 0 24px rgba(6, 182, 212, 0.25)';
+    }
+
+    /* ============================================================
+       8. SLIDE 14: INTERACTIVE CT SEGMENTATION VIEWER
+       ============================================================ */
+    function setCtMode(val) {
+      document.getElementById('ctSlider').value = val;
+      ['ctBtnRaw','ctBtnKid','ctBtnAll'].forEach(id => document.getElementById(id).classList.remove('active'));
+      if (val === 0) document.getElementById('ctBtnRaw').classList.add('active');
+      else if (val === 55) document.getElementById('ctBtnKid').classList.add('active');
+      else document.getElementById('ctBtnAll').classList.add('active');
+      drawCtCanvas();
+    }
+
+    function drawCtCanvas() {
+      const c = document.getElementById('ctCanvas');
+      if (!c) return;
+      if (c.width !== c.clientWidth || c.height !== c.clientHeight) {
+        c.width = c.clientWidth; c.height = c.clientHeight;
+      }
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      const splitX = W * (+document.getElementById('ctSlider').value / 100);
+
+      ctx.clearRect(0, 0, W, H);
+      // Draw stylized abdominal CT background
+      ctx.fillStyle = '#070B12';
+      ctx.fillRect(0, 0, W, H);
+
+      // Torso ellipse
+      ctx.beginPath();
+      ctx.ellipse(W*0.5, H*0.52, W*0.36, H*0.42, 0, 0, Math.PI*2);
+      ctx.fillStyle = '#141B26';
+      ctx.fill();
+      ctx.strokeStyle = '#293548';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Spine
+      ctx.beginPath();
+      ctx.arc(W*0.5, H*0.72, 18, 0, Math.PI*2);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fill();
+
+      // Left & Right Kidneys (Raw Grayscale)
+      function drawKidneyShapes(isAI) {
+        // Left Kidney
+        ctx.beginPath();
+        ctx.ellipse(W*0.34, H*0.55, 34, 48, -0.2, 0, Math.PI*2);
+        ctx.fillStyle = isAI ? 'rgba(6, 182, 212, 0.45)' : '#475569';
+        ctx.fill();
+        if (isAI) { ctx.strokeStyle = '#06B6D4'; ctx.lineWidth = 2.5; ctx.stroke(); }
+
+        // Right Kidney
+        ctx.beginPath();
+        ctx.ellipse(W*0.66, H*0.55, 34, 48, 0.2, 0, Math.PI*2);
+        ctx.fillStyle = isAI ? 'rgba(6, 182, 212, 0.45)' : '#475569';
+        ctx.fill();
+        if (isAI) { ctx.strokeStyle = '#06B6D4'; ctx.lineWidth = 2.5; ctx.stroke(); }
+
+        // Tumor on Right Kidney
+        ctx.beginPath();
+        ctx.arc(W*0.71, H*0.47, 14, 0, Math.PI*2);
+        ctx.fillStyle = isAI ? 'rgba(244, 63, 94, 0.72)' : '#64748B';
+        ctx.fill();
+        if (isAI) { ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 2; ctx.stroke(); }
+
+        // Stone on Left Kidney
+        ctx.beginPath();
+        ctx.arc(W*0.35, H*0.58, 5, 0, Math.PI*2);
+        ctx.fillStyle = isAI ? '#F59E0B' : '#E2E8F0';
+        ctx.fill();
+      }
+
+      drawKidneyShapes(false);
+
+      // AI Overlay clipped by slider
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, splitX, H);
+      ctx.clip();
+      drawKidneyShapes(true);
+
+      // AI HUD Labels
+      ctx.fillStyle = '#67E8F9';
+      ctx.font = '600 11px JetBrains Mono';
+      ctx.fillText('AI Böbrek Hacmi: 148 mL', 14, 24);
+      ctx.fillStyle = '#FDA4AF';
+      ctx.fillText('Tümör Sınırı: 2.1 cm (Güven %96)', 14, 42);
+      ctx.fillStyle = '#FCD34D';
+      ctx.fillText('Taş Odağı: 4.2 mm', 14, 60);
+      ctx.restore();
+
+      // Split Divider Line
+      ctx.beginPath();
+      ctx.moveTo(splitX, 0);
+      ctx.lineTo(splitX, H);
+      ctx.strokeStyle = '#06B6D4';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    /* ============================================================
+       9. SLIDE 15: CKD-EPI 2021 eGFR CALCULATOR
+       ============================================================ */
+    function calcEgfr() {
+      const scr = parseFloat(document.getElementById('inScr').value) || 0.9;
+      const age = parseFloat(document.getElementById('inAge').value) || 35;
+      const sex = document.getElementById('inSex').value;
+      const k = sex === 'F' ? 0.7 : 0.9;
+      const a = sex === 'F' ? -0.241 : -0.302;
+      const mult = sex === 'F' ? 1.012 : 1.0;
+
+      const egfr = Math.round(142 * Math.pow(Math.min(scr / k, 1), a) * Math.pow(Math.max(scr / k, 1), -1.200) * Math.pow(0.9938, age) * mult);
+      const valEl = document.getElementById('egfrVal');
+      const stEl = document.getElementById('egfrStage');
+      valEl.textContent = egfr + ' mL/dk';
+
+      if (egfr >= 90) { valEl.style.color = '#10B981'; stEl.textContent = 'Evre 1 (Normal)'; stEl.style.color = '#6EE7B7'; }
+      else if (egfr >= 60) { valEl.style.color = '#06B6D4'; stEl.textContent = 'Evre 2 (Hafif Azalma)'; stEl.style.color = '#67E8F9'; }
+      else if (egfr >= 30) { valEl.style.color = '#F59E0B'; stEl.textContent = 'Evre 3 (Orta KBH)'; stEl.style.color = '#FCD34D'; }
+      else { valEl.style.color = '#F43F5E'; stEl.textContent = 'Evre 4–5 (İleri KBH / Diyaliz Riski)'; stEl.style.color = '#FDA4AF'; }
+    }
+
+    /* ============================================================
+       10. SLIDE 16: DIALYSIS FAIL-SAFE DEMO
+       ============================================================ */
+    let dialAnimId = null, dialState = 'normal', dialPos = 0;
+
+    function startDialysisAnim() {
+      if (dialAnimId) return;
+      function loop() {
+        if (dialState === 'normal') {
+          dialPos = (dialPos + 0.012) % 1;
+          const dot = document.getElementById('bloodDot');
+          if (dot) {
+            const x = 60 + dialPos * 420;
+            const y = (x > 160 && x < 400) ? 55 : 100;
+            dot.setAttribute('cx', x);
+            dot.setAttribute('cy', y);
+          }
+        }
+        dialAnimId = requestAnimationFrame(loop);
+      }
+      dialAnimId = requestAnimationFrame(loop);
+    }
+
+    function stopDialysisAnim() {
+      if (dialAnimId) { cancelAnimationFrame(dialAnimId); dialAnimId = null; }
+    }
+
+    function setDialysisState(mode) {
+      dialState = mode;
+      const card = document.getElementById('dialysisCard');
+      const badge = document.getElementById('dialStatusBadge');
+      const clamp = document.getElementById('venousClamp');
+      const log = document.getElementById('dialLog');
+
+      ['dlBtn0','dlBtn1','dlBtn2'].forEach(id => document.getElementById(id).classList.remove('active'));
+
+      if (mode === 'normal') {
+        document.getElementById('dlBtn0').classList.add('active');
+        card.classList.remove('alarm-active');
+        badge.textContent = '● NORMAL ÇALIŞMA';
+        badge.style.background = 'rgba(16,185,129,0.2)'; badge.style.color = '#6EE7B7';
+        clamp.setAttribute('fill', '#10B981');
+        document.getElementById('telFlow').textContent = '300 mL/dk';
+        document.getElementById('telPress').textContent = '120 mmHg';
+        document.getElementById('telAir').textContent = 'TEMİZ';
+        document.getElementById('telAir').style.color = '#10B981';
+        log.className = 'callout';
+        log.textContent = '[OK] Tüm sensörler güvenli aralıkta. Difüzyon ve ultrafiltrasyon stabil.';
+      } else if (mode === 'air') {
+        document.getElementById('dlBtn1').classList.add('active');
+        card.classList.add('alarm-active');
+        badge.textContent = '🚨 FAIL-SAFE: HAVA ALARMI!';
+        badge.style.background = 'rgba(244,63,94,0.25)'; badge.style.color = '#FDA4AF';
+        clamp.setAttribute('fill', '#F43F5E');
+        document.getElementById('telFlow').textContent = '0 mL/dk (DURDU)';
+        document.getElementById('telPress').textContent = '118 mmHg';
+        document.getElementById('telAir').textContent = 'KABARCIK ALGILANDI!';
+        document.getElementById('telAir').style.color = '#F43F5E';
+        log.className = 'callout rose';
+        log.textContent = '[12 ms] Hava kabarcığı algılandı → Kan pompası kesildi → Venöz klemp kilitlendi!';
+      } else {
+        document.getElementById('dlBtn2').classList.add('active');
+        card.classList.add('alarm-active');
+        badge.textContent = '🚨 FAIL-SAFE: BASINÇ HATASI!';
+        badge.style.background = 'rgba(244,63,94,0.25)'; badge.style.color = '#FDA4AF';
+        clamp.setAttribute('fill', '#F43F5E');
+        document.getElementById('telFlow').textContent = '0 mL/dk (DURDU)';
+        document.getElementById('telPress').textContent = '285 mmHg (KRİTİK)';
+        document.getElementById('telAir').textContent = 'TEMİZ';
+        log.className = 'callout rose';
+        log.textContent = '[15 ms] Venöz basınç sınırı aşıldı → Pompa durduruldu → Güvenli bekleme modu.';
+      }
+    }
+
+    /* ============================================================
+       11. SLIDE 17: KIDNEY EXCHANGE GRAPH ANIMATOR
+       ============================================================ */
+    function runKidneyMatch() {
+      ['edge12','edge23','edge31'].forEach(id => {
+        document.getElementById(id).style.strokeDashoffset = '0';
+      });
+      setTimeout(() => {
+        ['pair1','pair2','pair3'].forEach(id => {
+          document.getElementById(id).setAttribute('stroke', '#10B981');
+          document.getElementById(id).setAttribute('fill', 'rgba(16,185,129,0.18)');
+        });
+        const st = document.getElementById('matchStatus');
+        st.className = 'callout emerald';
+        st.innerHTML = '<strong>Eşleşme Bulundu!</strong> Çift 1 Verici (A) → Çift 3 Alıcı (A) • Çift 2 Verici (B) → Çift 1 Alıcı (B) • Çift 3 Verici (O) → Çift 2 Alıcı (O). 3 nakil aynı anda gerçekleşir!';
+      }, 950);
+    }
+
+    function resetKidneyMatch() {
+      ['edge12','edge23','edge31'].forEach(id => {
+        document.getElementById(id).style.strokeDashoffset = '200';
+      });
+      ['pair1','pair2','pair3'].forEach(id => {
+        document.getElementById(id).setAttribute('stroke', '#F43F5E');
+        document.getElementById(id).setAttribute('fill', '#0C1526');
+      });
+      const st = document.getElementById('matchStatus');
+      st.className = 'callout';
+      st.textContent = 'Durum: 3 çiftin hiçbiri kendi vericisiyle uyumlu değil. Algoritmayı çalıştırarak kapalı takas halkasını bulun.';
+    }
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      updateDeckUI();
+      calcEgfr();
+    });
+  </script>
+</body>
+</html>
